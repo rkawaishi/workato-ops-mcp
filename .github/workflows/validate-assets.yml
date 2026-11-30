@@ -42,7 +42,7 @@ jobs:
       - name: Check for credential patterns
         shell: bash
         run: |
-          if git grep -nI -E 'wkt_token=|wrkatrial-|BEGIN (RSA|OPENSSH|EC|DSA) PRIVATE KEY|Bearer eyJ|gh[pousr]_[A-Za-z0-9_]{20,}' -- . ':!*.md' ; then
+          if git grep -nI -E 'wkt_token=|wrkatrial-|BEGIN (RSA|OPENSSH|EC|DSA) PRIVATE KEY|Bearer eyJ|gh[pousr]_[A-Za-z0-9_]{20,}' -- . ':!*.md' ':!.github/workflows/validate-assets.yml' ; then
             echo 'Potential credential pattern found.'
             exit 1
           fi
