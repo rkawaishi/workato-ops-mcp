@@ -1,5 +1,8 @@
 # workato-ops-mcp
 
+[![Validate assets](https://github.com/rkawaishi/workato-ops-mcp/actions/workflows/validate-assets.yml/badge.svg)](https://github.com/rkawaishi/workato-ops-mcp/actions/workflows/validate-assets.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Workato Ops MCP の Skill 版追加資産です。
 
 このリポジトリは既存の Workato プロジェクトを置き換えるものではありません。既存の MCP、レシピ、カスタムコネクタを変更せず、Skill 用の追加資産だけを管理します。
@@ -40,3 +43,11 @@ API Gateway 側の追加レシピは、既存プロジェクトにある Authori
 - API Gateway のサービス・トークンは Skill 用エンドポイントだけに制限してください。
 - 状態変更系 Skill は Workato 側の確認設定と MCP ツール説明を維持してください。
 - `mcp/workato_developer_api_gateway_skill.custom_adapter.rb` の `api_token` は接続設定で入力し、ソースコードに書き込まないでください。
+
+## OSSとしての利用
+
+このリポジトリはMIT Licenseで公開しています。Workatoの契約、ワークスペース権限、APIトークン、接続設定は利用者の責任で管理してください。
+
+- 変更提案は [CONTRIBUTING.md](CONTRIBUTING.md) を確認してください。
+- 脆弱性や資格情報の混入は [SECURITY.md](SECURITY.md) の手順で非公開に報告してください。
+- 一般的な質問や改善提案は GitHub Issues または Discussions を利用してください。

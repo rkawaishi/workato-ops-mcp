@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a reproducible problem with the published assets
+title: "bug: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include Workato tokens, connection secrets, customer data, or private workspace URLs.
+  - type: input
+    id: asset
+    attributes:
+      label: Affected asset
+      description: Provide the repository path or sanitized asset name.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validation and environment
+      description: Include sanitized CLI output, Workato region, and relevant versions.
+    validations:
+      required: true

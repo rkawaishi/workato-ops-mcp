@@ -1,0 +1,48 @@
+name: Validate assets
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-json:
+    name: validate-json
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate JSON documents
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          files = sorted(Path('.').rglob('*.json'))
+          errors = []
+          for path in files:
+              try:
+                  with path.open(encoding='utf-8') as stream:
+                      json.load(stream)
+              except Exception as exc:
+                  errors.append(f'{path}: {exc}')
+
+          if errors:
+              print('\n'.join(errors))
+              raise SystemExit(1)
+          print(f'Validated {len(files)} JSON files.')
+          PY
+
+      - name: Check for credential patterns
+        shell: bash
+        run: |
+          if git grep -nI -E 'wkt_token=|wrkatrial-|BEGIN (RSA|OPENSSH|EC|DSA) PRIVATE KEY|Bearer eyJ|gh[pousr]_[A-Za-z0-9_]{20,}' -- . ':!*.md' ; then
+            echo 'Potential credential pattern found.'
+            exit 1
+          fi

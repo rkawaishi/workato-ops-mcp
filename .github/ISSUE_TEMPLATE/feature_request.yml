@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest an improvement to the public asset set
+title: "feature: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility and Workato impact
+      description: Describe affected connectors, recipes, endpoints, permissions, or deployment steps.
+    validations:
+      required: true
