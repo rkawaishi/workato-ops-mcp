@@ -1,0 +1,9 @@
+.wk/
+**/.wk/
+*.meta.json
+.env
+.env.*
+*.token
+*.secret
+credentials.json
+secrets.json

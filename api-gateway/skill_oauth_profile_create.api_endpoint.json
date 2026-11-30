@@ -1,0 +1,17 @@
+{
+  "api_group_id": {
+    "folder": "",
+    "name": "Workato Developer API Gateway",
+    "zip_name": "workato_developer_api_gateway.api_group.json"
+  },
+  "legacy": false,
+  "method": "POST",
+  "name": "OAuth Profile Create (Skill)",
+  "path": "skill-oauth-profile-create",
+  "recipe_id": {
+    "folder": "Endpoints",
+    "name": "Workato Developer API Gateway | Endpoint | OAuth Profile Create (Skill)",
+    "zip_name": "Endpoints/skill_workato_developer_api_gateway_endpoint_oauth_profile_create.recipe.json"
+  },
+  "validate_request": true
+}

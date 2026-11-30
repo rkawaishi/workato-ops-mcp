@@ -1,0 +1,1200 @@
+{
+  "code": {
+    "as": "receive_request",
+    "block": [
+      {
+        "as": "try_authorize",
+        "block": [
+          {
+            "as": "call_recipe_authorize",
+            "comment": "Authorize（共有部品）に呼び出し元メール（JWT の email）・操作名(workspaces_list)・リソース種別(none: 対象の一覧はプロジェクトに属さない)を渡し、本人確認＋権限ゲートを一括で行う。workspace・environment・resource_id・reveal_reason は渡さない（workspace・environment は空なので、Authorize の resolve_target が既定の対象〔接続の default_target〕で確定し、ゲートはそのトークンで、呼び出し元の collaborator がちょうど 1 件に定まるかだけを判定する。ADR-0016 決定 7）。呼び出し元のメール（個人情報）が通るステップなので mask_data",
+            "dynamicPickListSelection": {
+              "flow_id": "Workato Developer API Gateway | Authorize"
+            },
+            "extended_input_schema": {
+              "extends_schema": false,
+              "label": "Parameters",
+              "name": "parameters",
+              "properties": [
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "呼び出し元のメール（API クライアントが検証した JWT の email。マスク対象）",
+                  "name": "caller_email",
+                  "optional": false,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Operation（ゲートの操作名。例 deploy_status / recipes_stop）",
+                  "name": "operation",
+                  "optional": false,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Environment（任意。例 dev / prod。空なら既定の対象〔接続の default_target〕の environment。resolve_target が接続の対象リストと完全一致で照合する）",
+                  "name": "environment",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Resource kind (deployment | recipe | project | none)",
+                  "name": "resource_kind",
+                  "optional": false,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Resource ID",
+                  "name": "resource_id",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Reveal reason（true を渡すと、ゲートの拒否理由をそのまま返す）",
+                  "name": "reveal_reason",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Workspace（任意。例 default。空なら既定の対象〔接続の default_target〕の workspace。resolve_target が接続の対象リストと完全一致で照合する）",
+                  "name": "workspace",
+                  "optional": true,
+                  "type": "string"
+                }
+              ],
+              "type": "object"
+            },
+            "extended_output_schema": {
+              "extends_schema": false,
+              "label": "Result",
+              "name": "result",
+              "properties": [
+                {
+                  "control_type": "checkbox",
+                  "extends_schema": false,
+                  "label": "Allowed",
+                  "name": "allowed",
+                  "optional": false,
+                  "parse_output": "boolean_conversion",
+                  "render_input": "boolean_conversion",
+                  "toggle_field": {
+                    "control_type": "text",
+                    "label": "Allowed",
+                    "name": "allowed",
+                    "optional": false,
+                    "toggle_hint": "Use custom value",
+                    "type": "boolean"
+                  },
+                  "toggle_hint": "Select from option list",
+                  "type": "boolean"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Reason",
+                  "name": "reason",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Email",
+                  "name": "email",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Project ID",
+                  "name": "project_id",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Environment",
+                  "name": "environment",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Workspace",
+                  "name": "workspace",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Target",
+                  "name": "target",
+                  "optional": true,
+                  "type": "string"
+                }
+              ],
+              "type": "object"
+            },
+            "input": {
+              "flow_id": {
+                "folder": "Functions",
+                "name": "Workato Developer API Gateway | Authorize",
+                "zip_name": "Functions/workato_developer_api_gateway_authorize.recipe.json"
+              },
+              "parameters": {
+                "caller_email": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"caller_email\"]}').to_s",
+                "operation": "workspaces_list",
+                "resource_kind": "none"
+              }
+            },
+            "keyword": "action",
+            "mask_data": true,
+            "name": "call_recipe",
+            "number": 2,
+            "provider": "workato_recipe_function",
+            "skip": false,
+            "uuid": "bde68f09-5f12-4de2-afa8-d20f048cc1c0",
+            "visible_config_fields": [
+              "flow_id",
+              "parameters",
+              "parameters.caller_email",
+              "parameters.operation",
+              "parameters.resource_kind"
+            ]
+          },
+          {
+            "as": "catch_authorize",
+            "block": {
+              "as": "return_response_authorize_exception",
+              "comment": "Authorize の呼び出しが例外（停止中・タイムアウトなど）: 固定文言で拒否して終了（fail closed。executor は呼ばない。catch がフォールスルーしても allowed が空のため if_authorized の else に倒れる）",
+              "extended_input_schema": [
+                {
+                  "change_on_blur": true,
+                  "control_type": "select",
+                  "extends_schema": true,
+                  "label": "Response",
+                  "name": "http_status_code",
+                  "pick_list": [
+                    "200",
+                    "200"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "label": "Response body",
+                  "name": "response",
+                  "properties": [
+                    {
+                      "control_type": "checkbox",
+                      "label": "allowed",
+                      "name": "allowed",
+                      "optional": false,
+                      "parse_output": "boolean_conversion",
+                      "render_input": "boolean_conversion",
+                      "toggle_field": {
+                        "control_type": "text",
+                        "label": "allowed",
+                        "name": "allowed",
+                        "optional": false,
+                        "toggle_hint": "Use custom value",
+                        "type": "boolean"
+                      },
+                      "toggle_hint": "Select from option list",
+                      "type": "boolean"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "reason",
+                      "name": "reason",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "integer",
+                      "label": "count",
+                      "name": "count",
+                      "optional": true,
+                      "parse_output": "integer_conversion",
+                      "type": "integer"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "items_json",
+                      "name": "items_json",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "note",
+                      "name": "note",
+                      "optional": true,
+                      "type": "string"
+                    }
+                  ],
+                  "type": "object"
+                }
+              ],
+              "extended_output_schema": [
+                {
+                  "change_on_blur": true,
+                  "control_type": "select",
+                  "extends_schema": true,
+                  "label": "Response",
+                  "name": "http_status_code",
+                  "pick_list": [
+                    "200",
+                    "200"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "label": "Response body",
+                  "name": "response",
+                  "properties": {
+                    "control_type": "text",
+                    "label": "Body",
+                    "name": "body",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              ],
+              "input": {
+                "http_status_code": "200",
+                "response": {
+                  "allowed": "=false",
+                  "reason": "permission check failed; the operation was not executed"
+                }
+              },
+              "keyword": "action",
+              "name": "return_response",
+              "number": 4,
+              "provider": "workato_api_platform",
+              "toggleCfg": {
+                "response.allowed": true
+              },
+              "uuid": "c4a96174-d142-42b2-b582-cc3d95b5342b"
+            },
+            "comment": "Authorize の例外は詳細（トークン・内部の理由）を漏らさず固定文言で deny",
+            "input": {
+              "max_retry_count": "0",
+              "retry_interval": "2"
+            },
+            "keyword": "catch",
+            "number": 3,
+            "skip": false,
+            "uuid": "c843e2d6-7db4-48d9-a4c5-b39f80f35f17"
+          }
+        ],
+        "comment": "Authorize（本人確認＋対象の確定＋権限ゲート）の呼び出しをエラー監視。例外は catch で固定文言 deny",
+        "input": {},
+        "keyword": "try",
+        "number": 1,
+        "skip": false,
+        "uuid": "ebddcabe-332c-4608-883b-7b3b7b9fef36"
+      },
+      {
+        "as": "if_authorized",
+        "block": [
+          {
+            "as": "try_list",
+            "block": [
+              {
+                "as": "call_recipe_list",
+                "comment": "特権入口: List Targets Execute (privileged executor) を呼ぶ（固定値 mode=list を渡す。executor は mode を使わず、無視する。このステップ（引数が空だった）は、起動時に Workato が `Parameters can't be blank (parameters)` で拒否した〔これは観測。原因が空の引数だというのは推定で、この修正で起動できるかは未確認〕ため、引数を空にしないためだけに渡す）。executor は WorkatoAdmin の list_targets（HTTP を送らない）で、接続の対象リストの workspace・environment・enabled・default を返す。トークン・workspace_id は返さない。mask_data は手本（Job List の一覧の呼び出し）に合わせる。読み取り専用（再試行可）",
+                "dynamicPickListSelection": {
+                  "flow_id": "Workato Developer API Gateway | List Targets Execute (privileged executor)"
+                },
+                "extended_input_schema": {
+                  "extends_schema": false,
+                  "label": "Parameters",
+                  "name": "parameters",
+                  "properties": {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Mode",
+                    "name": "mode",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "extended_output_schema": {
+                  "extends_schema": false,
+                  "label": "Result",
+                  "name": "result",
+                  "properties": [
+                    {
+                      "control_type": "checkbox",
+                      "extends_schema": false,
+                      "label": "OK",
+                      "name": "ok",
+                      "optional": false,
+                      "parse_output": "boolean_conversion",
+                      "render_input": "boolean_conversion",
+                      "toggle_field": {
+                        "control_type": "text",
+                        "label": "OK",
+                        "name": "ok",
+                        "optional": false,
+                        "toggle_hint": "Use custom value",
+                        "type": "boolean"
+                      },
+                      "toggle_hint": "Select from option list",
+                      "type": "boolean"
+                    },
+                    {
+                      "control_type": "integer",
+                      "extends_schema": false,
+                      "label": "Count",
+                      "name": "count",
+                      "optional": true,
+                      "parse_output": "integer_conversion",
+                      "type": "integer"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Items JSON",
+                      "name": "items_json",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Note",
+                      "name": "note",
+                      "optional": true,
+                      "type": "string"
+                    }
+                  ],
+                  "type": "object"
+                },
+                "input": {
+                  "flow_id": {
+                    "folder": "Executors",
+                    "name": "Workato Developer API Gateway | List Targets Execute (privileged executor)",
+                    "zip_name": "Executors/workato_developer_api_gateway_list_targets_execute_privileged_executor.recipe.json"
+                  },
+                  "parameters": {
+                    "mode": "list"
+                  }
+                },
+                "keyword": "action",
+                "mask_data": true,
+                "name": "call_recipe",
+                "number": 7,
+                "provider": "workato_recipe_function",
+                "skip": false,
+                "uuid": "9056707c-46de-4d3c-b67d-9c176f65354d",
+                "visible_config_fields": [
+                  "flow_id",
+                  "parameters",
+                  "parameters.mode"
+                ]
+              },
+              {
+                "as": "catch_list",
+                "block": {
+                  "as": "return_response_list_exception",
+                  "comment": "一覧の executor が例外: 固定文言で拒否して終了（読み取り専用なので再試行可。catch がフォールスルーしても ok が空のため if_list_ok の else に倒れる）",
+                  "extended_input_schema": [
+                    {
+                      "change_on_blur": true,
+                      "control_type": "select",
+                      "extends_schema": true,
+                      "label": "Response",
+                      "name": "http_status_code",
+                      "pick_list": [
+                        "200",
+                        "200"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "label": "Response body",
+                      "name": "response",
+                      "properties": [
+                        {
+                          "control_type": "checkbox",
+                          "label": "allowed",
+                          "name": "allowed",
+                          "optional": false,
+                          "parse_output": "boolean_conversion",
+                          "render_input": "boolean_conversion",
+                          "toggle_field": {
+                            "control_type": "text",
+                            "label": "allowed",
+                            "name": "allowed",
+                            "optional": false,
+                            "toggle_hint": "Use custom value",
+                            "type": "boolean"
+                          },
+                          "toggle_hint": "Select from option list",
+                          "type": "boolean"
+                        },
+                        {
+                          "control_type": "text",
+                          "label": "reason",
+                          "name": "reason",
+                          "optional": true,
+                          "type": "string"
+                        },
+                        {
+                          "control_type": "integer",
+                          "label": "count",
+                          "name": "count",
+                          "optional": true,
+                          "parse_output": "integer_conversion",
+                          "type": "integer"
+                        },
+                        {
+                          "control_type": "text",
+                          "label": "items_json",
+                          "name": "items_json",
+                          "optional": true,
+                          "type": "string"
+                        },
+                        {
+                          "control_type": "text",
+                          "label": "note",
+                          "name": "note",
+                          "optional": true,
+                          "type": "string"
+                        }
+                      ],
+                      "type": "object"
+                    }
+                  ],
+                  "extended_output_schema": [
+                    {
+                      "change_on_blur": true,
+                      "control_type": "select",
+                      "extends_schema": true,
+                      "label": "Response",
+                      "name": "http_status_code",
+                      "pick_list": [
+                        "200",
+                        "200"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "label": "Response body",
+                      "name": "response",
+                      "properties": {
+                        "control_type": "text",
+                        "label": "Body",
+                        "name": "body",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      "type": "object"
+                    }
+                  ],
+                  "input": {
+                    "http_status_code": "200",
+                    "response": {
+                      "allowed": "=false",
+                      "reason": "the targets could not be listed; try again later"
+                    }
+                  },
+                  "keyword": "action",
+                  "name": "return_response",
+                  "number": 9,
+                  "provider": "workato_api_platform",
+                  "toggleCfg": {
+                    "response.allowed": true
+                  },
+                  "uuid": "33d054ec-99b8-42b9-91bd-9667a11ad144"
+                },
+                "comment": "一覧の executor の例外は詳細を漏らさず固定文言で返す（読み取りなので再試行可）",
+                "input": {
+                  "max_retry_count": "0",
+                  "retry_interval": "2"
+                },
+                "keyword": "catch",
+                "number": 8,
+                "skip": false,
+                "uuid": "e356e30c-75e5-4478-ad3e-a74d9ca6fec5"
+              }
+            ],
+            "comment": "一覧の executor の呼び出しを Monitor で囲む（読み取り専用。例外は catch で固定文言を返す。catch には副作用のあるステップを置かない）",
+            "input": {},
+            "keyword": "try",
+            "number": 6,
+            "skip": false,
+            "uuid": "7613a0c2-2597-4cd3-9c64-259481293292"
+          },
+          {
+            "as": "if_list_ok",
+            "block": [
+              {
+                "as": "return_response_success",
+                "comment": "許可された場合の結果返却（件数・一覧・固定の説明文）。items_json の各要素は workspace / environment / enabled / default。トークン・workspace_id・メールアドレスは含めない（executor が返さない）。mask_data は手本（Job List の結果返却）に合わせる",
+                "extended_input_schema": [
+                  {
+                    "change_on_blur": true,
+                    "control_type": "select",
+                    "extends_schema": true,
+                    "label": "Response",
+                    "name": "http_status_code",
+                    "pick_list": [
+                      "200",
+                      "200"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "label": "Response body",
+                    "name": "response",
+                    "properties": [
+                      {
+                        "control_type": "checkbox",
+                        "label": "allowed",
+                        "name": "allowed",
+                        "optional": false,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "allowed",
+                          "name": "allowed",
+                          "optional": false,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "label": "reason",
+                        "name": "reason",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "integer",
+                        "label": "count",
+                        "name": "count",
+                        "optional": true,
+                        "parse_output": "integer_conversion",
+                        "type": "integer"
+                      },
+                      {
+                        "control_type": "text",
+                        "label": "items_json",
+                        "name": "items_json",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "label": "note",
+                        "name": "note",
+                        "optional": true,
+                        "type": "string"
+                      }
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "extended_output_schema": [
+                  {
+                    "change_on_blur": true,
+                    "control_type": "select",
+                    "extends_schema": true,
+                    "label": "Response",
+                    "name": "http_status_code",
+                    "pick_list": [
+                      "200",
+                      "200"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "label": "Response body",
+                    "name": "response",
+                    "properties": {
+                      "control_type": "text",
+                      "label": "Body",
+                      "name": "body",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    "type": "object"
+                  }
+                ],
+                "input": {
+                  "http_status_code": "200",
+                  "response": {
+                    "allowed": "=true",
+                    "count": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_list\",\"path\":[\"result\",\"count\"]}')",
+                    "items_json": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_list\",\"path\":[\"result\",\"items_json\"]}').to_s",
+                    "note": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_list\",\"path\":[\"result\",\"note\"]}').to_s"
+                  }
+                },
+                "keyword": "action",
+                "mask_data": true,
+                "name": "return_response",
+                "number": 11,
+                "provider": "workato_api_platform",
+                "toggleCfg": {
+                  "response.allowed": true
+                },
+                "uuid": "677cc23d-45cf-4ee2-91bd-ecc5f48ab5d7"
+              },
+              {
+                "as": "else_list_ng",
+                "block": {
+                  "as": "return_response_list_denied",
+                  "comment": "executor が ok:true 以外（executor は常に ok:true を返すので、通常は来ない。catch がフォールスルーしたときなど）: 固定文言で拒否する。allowed=false（データなし）",
+                  "extended_input_schema": [
+                    {
+                      "change_on_blur": true,
+                      "control_type": "select",
+                      "extends_schema": true,
+                      "label": "Response",
+                      "name": "http_status_code",
+                      "pick_list": [
+                        "200",
+                        "200"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "label": "Response body",
+                      "name": "response",
+                      "properties": [
+                        {
+                          "control_type": "checkbox",
+                          "label": "allowed",
+                          "name": "allowed",
+                          "optional": false,
+                          "parse_output": "boolean_conversion",
+                          "render_input": "boolean_conversion",
+                          "toggle_field": {
+                            "control_type": "text",
+                            "label": "allowed",
+                            "name": "allowed",
+                            "optional": false,
+                            "toggle_hint": "Use custom value",
+                            "type": "boolean"
+                          },
+                          "toggle_hint": "Select from option list",
+                          "type": "boolean"
+                        },
+                        {
+                          "control_type": "text",
+                          "label": "reason",
+                          "name": "reason",
+                          "optional": true,
+                          "type": "string"
+                        },
+                        {
+                          "control_type": "integer",
+                          "label": "count",
+                          "name": "count",
+                          "optional": true,
+                          "parse_output": "integer_conversion",
+                          "type": "integer"
+                        },
+                        {
+                          "control_type": "text",
+                          "label": "items_json",
+                          "name": "items_json",
+                          "optional": true,
+                          "type": "string"
+                        },
+                        {
+                          "control_type": "text",
+                          "label": "note",
+                          "name": "note",
+                          "optional": true,
+                          "type": "string"
+                        }
+                      ],
+                      "type": "object"
+                    }
+                  ],
+                  "extended_output_schema": [
+                    {
+                      "change_on_blur": true,
+                      "control_type": "select",
+                      "extends_schema": true,
+                      "label": "Response",
+                      "name": "http_status_code",
+                      "pick_list": [
+                        "200",
+                        "200"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "label": "Response body",
+                      "name": "response",
+                      "properties": {
+                        "control_type": "text",
+                        "label": "Body",
+                        "name": "body",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      "type": "object"
+                    }
+                  ],
+                  "input": {
+                    "http_status_code": "200",
+                    "response": {
+                      "allowed": "=false",
+                      "reason": "the targets could not be listed; try again later"
+                    }
+                  },
+                  "keyword": "action",
+                  "name": "return_response",
+                  "number": 13,
+                  "provider": "workato_api_platform",
+                  "toggleCfg": {
+                    "response.allowed": true
+                  },
+                  "uuid": "c22980ee-5bf3-4647-ab24-f1ff630bb780"
+                },
+                "extended_input_schema": null,
+                "extended_output_schema": null,
+                "input": {},
+                "keyword": "else",
+                "number": 12,
+                "skip": false,
+                "uuid": "60ebb24d-480b-42f4-9807-120aaaac0702"
+              }
+            ],
+            "comment": "executor が ok:true を返した場合のみ一覧を返す",
+            "extended_input_schema": null,
+            "extended_output_schema": null,
+            "input": {
+              "conditions": {
+                "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_list\",\"path\":[\"result\",\"ok\"]}')}",
+                "operand": "is_true",
+                "uuid": "17c7b27c-1f6d-4215-8e6d-b8110ed3feea"
+              },
+              "operand": "and",
+              "type": "compound"
+            },
+            "keyword": "if",
+            "number": 10,
+            "skip": false,
+            "uuid": "bf4f4fb6-a89f-4f6e-b318-6896602d334b"
+          },
+          {
+            "as": "else_authorize_denied",
+            "block": {
+              "as": "return_response_authorize_denied",
+              "comment": "Authorize が拒否（allowed が真でない）: Authorize の reason（固定文言）をそのまま返す。以降のステップは実行しない",
+              "extended_input_schema": [
+                {
+                  "change_on_blur": true,
+                  "control_type": "select",
+                  "extends_schema": true,
+                  "label": "Response",
+                  "name": "http_status_code",
+                  "pick_list": [
+                    "200",
+                    "200"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "label": "Response body",
+                  "name": "response",
+                  "properties": [
+                    {
+                      "control_type": "checkbox",
+                      "label": "allowed",
+                      "name": "allowed",
+                      "optional": false,
+                      "parse_output": "boolean_conversion",
+                      "render_input": "boolean_conversion",
+                      "toggle_field": {
+                        "control_type": "text",
+                        "label": "allowed",
+                        "name": "allowed",
+                        "optional": false,
+                        "toggle_hint": "Use custom value",
+                        "type": "boolean"
+                      },
+                      "toggle_hint": "Select from option list",
+                      "type": "boolean"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "reason",
+                      "name": "reason",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "integer",
+                      "label": "count",
+                      "name": "count",
+                      "optional": true,
+                      "parse_output": "integer_conversion",
+                      "type": "integer"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "items_json",
+                      "name": "items_json",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "note",
+                      "name": "note",
+                      "optional": true,
+                      "type": "string"
+                    }
+                  ],
+                  "type": "object"
+                }
+              ],
+              "extended_output_schema": [
+                {
+                  "change_on_blur": true,
+                  "control_type": "select",
+                  "extends_schema": true,
+                  "label": "Response",
+                  "name": "http_status_code",
+                  "pick_list": [
+                    "200",
+                    "200"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "label": "Response body",
+                  "name": "response",
+                  "properties": {
+                    "control_type": "text",
+                    "label": "Body",
+                    "name": "body",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              ],
+              "input": {
+                "http_status_code": "200",
+                "response": {
+                  "allowed": "=false",
+                  "reason": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_authorize\",\"path\":[\"result\",\"reason\"]}').to_s"
+                }
+              },
+              "keyword": "action",
+              "name": "return_response",
+              "number": 15,
+              "provider": "workato_api_platform",
+              "toggleCfg": {
+                "response.allowed": true
+              },
+              "uuid": "946cdea9-bace-46db-acf0-ca9060817de2"
+            },
+            "extended_input_schema": null,
+            "extended_output_schema": null,
+            "input": {},
+            "keyword": "else",
+            "number": 14,
+            "skip": false,
+            "uuid": "391d5269-602e-4c63-b0e2-601e87b8f8af"
+          }
+        ],
+        "comment": "Authorize が allowed=true の場合のみ先へ進む（fail closed）。resource_kind=none では project_id は空のため、project_id の非空は条件にしない。以降のステップはすべてこの true 側にネスト",
+        "extended_input_schema": null,
+        "extended_output_schema": null,
+        "input": {
+          "conditions": {
+            "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_authorize\",\"path\":[\"result\",\"allowed\"]}')}",
+            "operand": "is_true",
+            "uuid": "1610a152-98cb-4585-bb7b-f2d54f03e227"
+          },
+          "operand": "and",
+          "type": "compound"
+        },
+        "keyword": "if",
+        "number": 5,
+        "skip": false,
+        "uuid": "eda73784-edf4-467e-bdfd-0b0ce46e3379"
+      }
+    ],
+    "comment": "Define the request and response parameters for this API endpoint（GET。パラメーターなし）",
+    "extended_output_schema": [
+      {
+        "label": "Context",
+        "name": "context",
+        "properties": [
+          {
+            "control_type": "text",
+            "label": "Calling IP address",
+            "name": "calling_ip",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "label": "Access profile",
+            "name": "access_profile",
+            "properties": [
+              {
+                "control_type": "integer",
+                "label": "Access profile ID",
+                "name": "id",
+                "optional": true,
+                "parse_output": "integer_conversion",
+                "type": "integer"
+              },
+              {
+                "control_type": "text",
+                "label": "Access profile name",
+                "name": "name",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "label": "Access profile authentication type",
+                "name": "type",
+                "optional": true,
+                "type": "string"
+              }
+            ],
+            "type": "object"
+          },
+          {
+            "label": "API client",
+            "name": "client",
+            "properties": [
+              {
+                "control_type": "text",
+                "label": "API client ID",
+                "name": "id",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "label": "API client name",
+                "name": "name",
+                "optional": true,
+                "type": "string"
+              }
+            ],
+            "type": "object"
+          },
+          {
+            "label": "JWT claims",
+            "name": "jwt_payload",
+            "properties": [
+              {
+                "control_type": "integer",
+                "label": "Issued At",
+                "name": "iat",
+                "optional": true,
+                "parse_output": "date_time_conversion",
+                "render_input": "date_time_conversion",
+                "type": "date_time"
+              },
+              {
+                "control_type": "integer",
+                "label": "Not Before",
+                "name": "nbf",
+                "optional": true,
+                "parse_output": "date_time_conversion",
+                "render_input": "date_time_conversion",
+                "type": "date_time"
+              },
+              {
+                "control_type": "integer",
+                "label": "Expiration Time",
+                "name": "exp",
+                "optional": true,
+                "parse_output": "date_time_conversion",
+                "render_input": "date_time_conversion",
+                "type": "date_time"
+              },
+              {
+                "control_type": "text",
+                "label": "Audience",
+                "name": "aud",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "label": "JWT ID",
+                "name": "jti",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "label": "Issuer",
+                "name": "iss",
+                "optional": true,
+                "type": "string"
+              }
+            ],
+            "type": "object"
+          },
+          {
+            "label": "Token introspection",
+            "name": "introspect",
+            "properties": {
+              "label": "Response Body",
+              "name": "payload",
+              "properties": [
+                {
+                  "control_type": "checkbox",
+                  "label": "Active",
+                  "name": "active",
+                  "optional": true,
+                  "parse_output": "boolean_conversion",
+                  "render_input": "boolean_conversion",
+                  "toggle_field": {
+                    "control_type": "text",
+                    "label": "Active",
+                    "name": "active",
+                    "optional": true,
+                    "toggle_hint": "Use custom value",
+                    "type": "boolean"
+                  },
+                  "toggle_hint": "Select from option list",
+                  "type": "boolean"
+                },
+                {
+                  "control_type": "text",
+                  "label": "Scope",
+                  "name": "scope",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "label": "Client ID",
+                  "name": "client_id",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "label": "Username",
+                  "name": "username",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "label": "Token type",
+                  "name": "token_type",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "label": "Exp",
+                  "name": "exp",
+                  "optional": true,
+                  "type": "string"
+                }
+              ],
+              "type": "object"
+            },
+            "type": "object"
+          },
+          {
+            "label": "Request headers",
+            "name": "headers",
+            "properties": {
+              "control_type": "text",
+              "label": "Authorization",
+              "name": "Authorization",
+              "optional": true,
+              "type": "string"
+            },
+            "type": "object"
+          }
+        ],
+        "type": "object"
+      },
+      {
+        "label": "Request parameters",
+        "name": "request",
+        "properties": null,
+        "type": "object"
+      }
+    ],
+    "input": {
+      "request": {
+        "content_type": "json",
+        "headers": "[{\"name\": \"Authorization\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\", \"label\": \"Authorization\", \"hint\": \"システムが自動で設定する認証情報。指定しないこと。\"}]",
+        "path_params": "[]",
+        "schema": "{\"name\":\"caller_email\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"Skill 認証ユーザーのメールアドレス\",\"hint\":\"Skill trigger context.user_email から渡された値。会話入力は信頼しない。\"}"
+      },
+      "response": {
+        "content_type": "json",
+        "headers": "[]",
+        "responses": {
+          "body_schema": "[{\"name\": \"allowed\", \"type\": \"boolean\", \"optional\": false, \"control_type\": \"checkbox\"}, {\"name\": \"reason\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\"}, {\"name\": \"count\", \"type\": \"integer\", \"optional\": true, \"control_type\": \"integer\"}, {\"name\": \"items_json\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\"}, {\"name\": \"note\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\"}]",
+          "http_status_code": "200",
+          "name": "200"
+        }
+      }
+    },
+    "keyword": "trigger",
+    "mask_data": true,
+    "name": "receive_request",
+    "number": 0,
+    "provider": "workato_api_platform",
+    "toggleCfg": {
+      "response.responses.0.http_status_code": true
+    },
+    "uuid": "cdbaccc0-bbfc-4694-b56f-c75a5cb0377c"
+  },
+  "concurrency": 1,
+  "config": [
+    {
+      "account_id": null,
+      "keyword": "application",
+      "provider": "workato_api_platform",
+      "skip_validation": false
+    },
+    {
+      "account_id": null,
+      "keyword": "application",
+      "provider": "workato_recipe_function",
+      "skip_validation": false
+    }
+  ],
+  "description": "指定できる操作対象（workspace × environment）の一覧を返す（ADR-0016 決定 7。MCP のツール List Workspaces の基）。読み取り専用。引数なし。認可は呼び出し元本人の、既定の対象（接続の default_target）の workspace での collaborator の確認（operation workspaces_list。collaborator がちょうど 1 件に定まれば許可し、プロジェクト・環境の権限は見ない）。拒否は allowed=false で返し、reason は次の固定文言のどれか（ADR-0017）。`caller verification failed`（呼び出し元の検証に失敗した）、`permission denied in target :; the operation was not executed`（collaborator が 0 件で、その workspace の collaborator でない。target は既定の対象〔接続の default_target〕）、`permission check failed; the operation was not executed`（collaborator が 2 件以上で本人を 1 人に定められない、ゲートの設定の問題など、権限の確認を完了できなかった）。一覧の取得自体に失敗した場合も allowed=false を返し、reason に固定文言の説明が入る。結果は allowed / reason / count / items_json / note（count・items_json・note は許可された場合のみ）。items_json は JSON 配列の文字列で、各要素のキーは workspace, environment, enabled（その対象が有効か。トークンが設定され、項目が有効）, default（既定の対象か）。enabled が false の対象は、指定しても拒否される。note は固定の説明文（操作の可否は、対象ごとのトークンの権限と、呼び出し元本人の Workato 権限で決まる）。トークン・workspace_id・メールアドレスは返さない。",
+  "name": "Workato Developer API Gateway | Endpoint | Workspace List",
+  "private": true,
+  "version": 1
+}

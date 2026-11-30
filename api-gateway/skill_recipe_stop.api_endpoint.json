@@ -1,0 +1,17 @@
+{
+  "api_group_id": {
+    "folder": "",
+    "name": "Workato Developer API Gateway",
+    "zip_name": "workato_developer_api_gateway.api_group.json"
+  },
+  "legacy": false,
+  "method": "POST",
+  "name": "Recipe Stop (Skill)",
+  "path": "skill-recipe-stop",
+  "recipe_id": {
+    "folder": "Endpoints",
+    "name": "Workato Developer API Gateway | Endpoint | Recipe Stop (Skill)",
+    "zip_name": "Endpoints/skill_workato_developer_api_gateway_endpoint_recipe_stop.recipe.json"
+  },
+  "validate_request": true
+}

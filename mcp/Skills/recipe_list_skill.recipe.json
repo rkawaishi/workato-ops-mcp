@@ -1,0 +1,694 @@
+{
+  "code": {
+    "as": "skill_dff349d8",
+    "block": [
+      {
+        "as": "try_list_recipes",
+        "block": [
+          {
+            "as": "list_resources",
+            "comment": "hq-admin の API（GET api/resource-list）（kind は recipes に固定）を、接続ユーザー本人の Okta トークンで呼ぶ（VUA。トークンはコネクタが付与し、結果には出ない）。権限の判定と、返す項目の絞り込み（許可リスト）はエンドポイント側が行い、ここでは応答をそのまま受け取る。任意の引数は、未指定のとき空文字になるが、コネクタが指定されたものだけをクエリに載せる。マスク（mask_data）: プロジェクト・レシピ・接続・フォルダの一覧や情報が通るため、このステップの入出力をジョブ履歴に平文で残さない（M5）。",
+            "extended_input_schema": [
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "読み取る種類（recipes / connections / folders のどれか）。",
+                "label": "種類",
+                "name": "kind",
+                "optional": false,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "読み取る対象のプロジェクトの ID（正の整数を文字列で）。",
+                "label": "プロジェクト ID",
+                "name": "project_id",
+                "optional": false,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "1 ページの件数（任意。1〜100、既定 50）。文字列で指定します。",
+                "label": "最大件数",
+                "name": "limit",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "ページ番号（任意。1 以上、既定 1）。文字列で指定します。",
+                "label": "ページ番号",
+                "name": "page",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "kind が recipes のときだけ。true なら稼働中、false なら停止中のレシピだけ（任意）。",
+                "label": "稼働中のみ",
+                "name": "running",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "dev または prod など、操作対象の環境。空のときは既定の対象の環境。接続の「環境」（どのゲートウェイ・Okta を使うか）とは別の、操作対象の環境です。",
+                "label": "操作対象の環境",
+                "name": "target_environment",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "操作対象の workspace（例: coincheck-all）。空のときは既定の対象の workspace。操作対象の環境と組で、指定できる対象のどれかに完全一致する必要があります（指定できる組は list_workspaces で確かめられます）。接続の「環境」とは別です。",
+                "label": "操作対象の workspace",
+                "name": "target_workspace",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "name": "caller_email",
+                "type": "string",
+                "optional": false,
+                "control_type": "text",
+                "label": "認証済みユーザーのメールアドレス",
+                "hint": "Skill の Start workflow trigger の context.user_email をマッピングする内部項目。会話入力や任意のユーザー入力から設定しない。"
+              }
+            ],
+            "extended_output_schema": [
+              {
+                "control_type": "checkbox",
+                "extends_schema": false,
+                "label": "Allowed",
+                "name": "allowed",
+                "optional": false,
+                "parse_output": "boolean_conversion",
+                "type": "boolean"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Reason",
+                "name": "reason",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Kind",
+                "name": "kind",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "integer",
+                "extends_schema": false,
+                "label": "Count",
+                "name": "count",
+                "optional": true,
+                "parse_output": "integer_conversion",
+                "type": "integer"
+              },
+              {
+                "control_type": "checkbox",
+                "extends_schema": false,
+                "label": "Truncated",
+                "name": "truncated",
+                "optional": true,
+                "parse_output": "boolean_conversion",
+                "type": "boolean"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Items JSON",
+                "name": "items_json",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Environment",
+                "name": "environment",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Workspace",
+                "name": "workspace",
+                "optional": true,
+                "type": "string"
+              }
+            ],
+            "input": {
+              "kind": "recipes",
+              "limit": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_dff349d8\",\"path\":[\"parameters\",\"limit\"]}')}",
+              "page": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_dff349d8\",\"path\":[\"parameters\",\"page\"]}')}",
+              "project_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_dff349d8\",\"path\":[\"parameters\",\"project_id\"]}')}",
+              "running": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_dff349d8\",\"path\":[\"parameters\",\"running\"]}')}",
+              "target_environment": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_dff349d8\",\"path\":[\"parameters\",\"environment\"]}')}",
+              "target_workspace": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_dff349d8\",\"path\":[\"parameters\",\"workspace\"]}')}",
+              "caller_email": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_dff349d8\",\"path\":[\"context\",\"user_email\"]}')}"
+            },
+            "keyword": "action",
+            "mask_data": true,
+            "name": "list_resources",
+            "number": 2,
+            "provider": "workato_developer_api_gateway_skill__connector_2100034583_1796041788",
+            "skip": false,
+            "uuid": "2e830127-caf3-4340-8ee7-49e563ffa225",
+            "visible_config_fields": [
+              "kind",
+              "project_id",
+              "limit",
+              "page",
+              "running",
+              "target_environment",
+              "target_workspace",
+              "caller_email"
+            ]
+          },
+          {
+            "as": "return_result_recipes",
+            "comment": "成功（HTTP 2xx）: エンドポイントの応答の項目をそのまま返す。allowed・truncated は定数ではなくアクションの出力 pill を渡す（拒否・取得失敗のときは allowed=false と reason だけが返り、他の項目は空）。マスク（mask_data）: プロジェクト・レシピ・接続・フォルダの一覧や情報（items_json）を運ぶため、このステップの入出力をジョブ履歴に平文で残さない（M5）。",
+            "extended_input_schema": [
+              {
+                "extends_schema": false,
+                "label": "Result",
+                "name": "result",
+                "properties": [
+                  {
+                    "control_type": "checkbox",
+                    "extends_schema": false,
+                    "label": "Allowed",
+                    "name": "allowed",
+                    "optional": false,
+                    "parse_output": "boolean_conversion",
+                    "render_input": "boolean_conversion",
+                    "toggle_field": {
+                      "control_type": "text",
+                      "label": "Allowed",
+                      "name": "allowed",
+                      "optional": false,
+                      "toggle_hint": "Use custom value",
+                      "type": "boolean"
+                    },
+                    "toggle_hint": "Select from option list",
+                    "type": "boolean"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Reason",
+                    "name": "reason",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Kind",
+                    "name": "kind",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "integer",
+                    "extends_schema": false,
+                    "label": "Count",
+                    "name": "count",
+                    "optional": true,
+                    "parse_output": "integer_conversion",
+                    "type": "integer"
+                  },
+                  {
+                    "control_type": "checkbox",
+                    "extends_schema": false,
+                    "label": "Truncated",
+                    "name": "truncated",
+                    "optional": true,
+                    "parse_output": "boolean_conversion",
+                    "render_input": "boolean_conversion",
+                    "toggle_field": {
+                      "control_type": "text",
+                      "label": "Truncated",
+                      "name": "truncated",
+                      "optional": true,
+                      "toggle_hint": "Use custom value",
+                      "type": "boolean"
+                    },
+                    "toggle_hint": "Select from option list",
+                    "type": "boolean"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Items JSON",
+                    "name": "items_json",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Environment",
+                    "name": "environment",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Workspace",
+                    "name": "workspace",
+                    "optional": true,
+                    "type": "string"
+                  }
+                ],
+                "type": "object"
+              }
+            ],
+            "extended_output_schema": [
+              {
+                "extends_schema": false,
+                "label": "Result",
+                "name": "result",
+                "properties": [
+                  {
+                    "control_type": "checkbox",
+                    "extends_schema": false,
+                    "label": "Allowed",
+                    "name": "allowed",
+                    "optional": false,
+                    "parse_output": "boolean_conversion",
+                    "render_input": "boolean_conversion",
+                    "toggle_field": {
+                      "control_type": "text",
+                      "label": "Allowed",
+                      "name": "allowed",
+                      "optional": false,
+                      "toggle_hint": "Use custom value",
+                      "type": "boolean"
+                    },
+                    "toggle_hint": "Select from option list",
+                    "type": "boolean"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Reason",
+                    "name": "reason",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Kind",
+                    "name": "kind",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "integer",
+                    "extends_schema": false,
+                    "label": "Count",
+                    "name": "count",
+                    "optional": true,
+                    "parse_output": "integer_conversion",
+                    "type": "integer"
+                  },
+                  {
+                    "control_type": "checkbox",
+                    "extends_schema": false,
+                    "label": "Truncated",
+                    "name": "truncated",
+                    "optional": true,
+                    "parse_output": "boolean_conversion",
+                    "render_input": "boolean_conversion",
+                    "toggle_field": {
+                      "control_type": "text",
+                      "label": "Truncated",
+                      "name": "truncated",
+                      "optional": true,
+                      "toggle_hint": "Use custom value",
+                      "type": "boolean"
+                    },
+                    "toggle_hint": "Select from option list",
+                    "type": "boolean"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Items JSON",
+                    "name": "items_json",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Environment",
+                    "name": "environment",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Workspace",
+                    "name": "workspace",
+                    "optional": true,
+                    "type": "string"
+                  }
+                ],
+                "type": "object"
+              }
+            ],
+            "input": {
+              "result": {
+                "allowed": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"list_resources\",\"path\":[\"allowed\"]}')}",
+                "count": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"list_resources\",\"path\":[\"count\"]}')}",
+                "environment": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"list_resources\",\"path\":[\"environment\"]}')}",
+                "items_json": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"list_resources\",\"path\":[\"items_json\"]}')}",
+                "kind": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"list_resources\",\"path\":[\"kind\"]}')}",
+                "reason": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"list_resources\",\"path\":[\"reason\"]}')}",
+                "truncated": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"list_resources\",\"path\":[\"truncated\"]}')}",
+                "workspace": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"list_resources\",\"path\":[\"workspace\"]}')}"
+              }
+            },
+            "keyword": "action",
+            "mask_data": true,
+            "name": "workflow_return_result",
+            "number": 3,
+            "provider": "workato_skill",
+            "skip": false,
+            "toggleCfg": {
+              "result.allowed": true,
+              "result.truncated": true
+            },
+            "uuid": "5ae8bcc0-d971-40f9-a0e9-277f4fcae9b3",
+            "visible_config_fields": [
+              "result",
+              "result.allowed",
+              "result.reason",
+              "result.kind",
+              "result.count",
+              "result.truncated",
+              "result.items_json",
+              "result.environment",
+              "result.workspace"
+            ]
+          },
+          {
+            "as": "catch_list_recipes",
+            "block": [
+              {
+                "as": "return_result_failed",
+                "comment": "失敗: allowed=false＋固定文言。エラーメッセージ（トークン・内部の理由・応答本文を含み得る）の pill は参照しない。認可の期限切れ（401）・通信失敗・非 2xx のどれでも同じ固定文言（結果不明の場合の再試行は、読み取り専用なので安全）。",
+                "extended_input_schema": [
+                  {
+                    "extends_schema": false,
+                    "label": "Result",
+                    "name": "result",
+                    "properties": [
+                      {
+                        "control_type": "checkbox",
+                        "extends_schema": false,
+                        "label": "Allowed",
+                        "name": "allowed",
+                        "optional": false,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "Allowed",
+                          "name": "allowed",
+                          "optional": false,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Reason",
+                        "name": "reason",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Kind",
+                        "name": "kind",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "integer",
+                        "extends_schema": false,
+                        "label": "Count",
+                        "name": "count",
+                        "optional": true,
+                        "parse_output": "integer_conversion",
+                        "type": "integer"
+                      },
+                      {
+                        "control_type": "checkbox",
+                        "extends_schema": false,
+                        "label": "Truncated",
+                        "name": "truncated",
+                        "optional": true,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "Truncated",
+                          "name": "truncated",
+                          "optional": true,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Items JSON",
+                        "name": "items_json",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Environment",
+                        "name": "environment",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Workspace",
+                        "name": "workspace",
+                        "optional": true,
+                        "type": "string"
+                      }
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "extended_output_schema": [
+                  {
+                    "extends_schema": false,
+                    "label": "Result",
+                    "name": "result",
+                    "properties": [
+                      {
+                        "control_type": "checkbox",
+                        "extends_schema": false,
+                        "label": "Allowed",
+                        "name": "allowed",
+                        "optional": false,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "Allowed",
+                          "name": "allowed",
+                          "optional": false,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Reason",
+                        "name": "reason",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Kind",
+                        "name": "kind",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "integer",
+                        "extends_schema": false,
+                        "label": "Count",
+                        "name": "count",
+                        "optional": true,
+                        "parse_output": "integer_conversion",
+                        "type": "integer"
+                      },
+                      {
+                        "control_type": "checkbox",
+                        "extends_schema": false,
+                        "label": "Truncated",
+                        "name": "truncated",
+                        "optional": true,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "Truncated",
+                          "name": "truncated",
+                          "optional": true,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Items JSON",
+                        "name": "items_json",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Environment",
+                        "name": "environment",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Workspace",
+                        "name": "workspace",
+                        "optional": true,
+                        "type": "string"
+                      }
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "input": {
+                  "result": {
+                    "allowed": "false",
+                    "reason": "the request could not be completed; try again later"
+                  }
+                },
+                "keyword": "action",
+                "name": "workflow_return_result",
+                "number": 5,
+                "provider": "workato_skill",
+                "skip": false,
+                "toggleCfg": {
+                  "result.allowed": true
+                },
+                "uuid": "6257677b-14ba-4609-9159-e1041f19de4f",
+                "visible_config_fields": [
+                  "result",
+                  "result.allowed",
+                  "result.reason"
+                ]
+              }
+            ],
+            "comment": "コネクタの固定エラー（401＝認可が必要／期限切れ、その他の非 2xx、タイムアウトなど）をここで受ける。再試行しない（max_retry_count=0。再送しない方針）。副作用のあるステップは置かない。",
+            "input": {
+              "max_retry_count": "0",
+              "retry_interval": "2"
+            },
+            "keyword": "catch",
+            "number": 4,
+            "skip": false,
+            "uuid": "af8c22e3-32f6-44e7-b1bc-2786c72ad50b"
+          }
+        ],
+        "comment": "コネクタ呼び出しとその結果の返却を、エラー監視で囲む（トップレベルはこの try 1 つだけ）。例外は catch で固定文言にする。",
+        "input": {},
+        "keyword": "try",
+        "number": 1,
+        "skip": false,
+        "uuid": "9e208752-7268-4367-96ff-778898bd1291"
+      }
+    ],
+    "comment": "MCP ツールの入力（プロジェクト ID と、任意の件数・ページ・稼働状態）。マスク（mask_data）不要の理由: 入力は ID と絞り込み条件だけで、秘密・個人情報を含まない（読み取りの結果は出力側にだけ現れる。本人の特定は、この入力ではなく VUA の接続の Okta トークンで行う）。",
+    "input": {
+      "requires_user_confirmation": "true",
+      "description": "MCP ツール（Workato Ops MCP v2）: 指定したプロジェクト（project_id。workspace と environment で指定した操作対象のワークスペース）のレシピの一覧（id・name・running・folder_id・stopped_at・last_run_at・job_succeeded_count・job_failed_count・updated_at・config）を返す（running で稼働中・停止中を絞り込める。最大 100 件・既定 50 件。page で続きを取得）。操作対象は、必須の workspace と environment の組で指定する（指定できる組は List Workspaces ツールで確かめる。推測で埋めない）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（GET api/resource-list。kind は recipes に固定）を呼ぶ薄いラッパー。権限の判定（そのプロジェクトの閲覧権限）と、返す項目の絞り込み（許可リスト）はエンドポイント側で行い、このレシピは応答をそのまま返す（権限がない場合・プロジェクトが存在しない場合・取得に失敗した場合は allowed=false で、reason に固定文言が入る）。コネクタのエラー（認可の期限切れ・通信失敗など）は、固定文言（allowed=false）で返す。引数は workspace（必須）、environment（必須。dev または prod。MCP の接続の環境とは無関係）、project_id（必須。正の整数を文字列で指定。Project List ツールで確かめる）、running（任意。true または false）、limit（任意。1〜100、既定 50。文字列で指定）、page（任意。1 以上、既定 1。文字列で指定）。未指定の任意引数は、コネクタがクエリに載せない。結果は allowed / reason / workspace / environment / kind / count / truncated / items_json（JSON 配列の文字列。config は、そのレシピが使う接続の name・provider・account_id だけ）。各要素の id を Recipe Get の recipe_id・Job List の recipe_id に指定できる。読み取り専用。コード・webhook の URL・接続の資格情報・自由文のエラーは返さない。マスク（mask_data）: レシピの一覧を運ぶため、コネクタ呼び出しと成功時の return_result に付ける。",
+      "parameters_schema_json": "[{\"name\":\"project_id\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"Project ID\",\"hint\":\"Project ID whose items are listed: a positive integer as a string (a project in the workspace of the given environment; take it from the Project List tool). 一覧を取得する対象プロジェクトの ID（正の整数。文字列で指定。Project List ツールで確かめる）\"},{\"name\":\"limit\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"Limit\",\"hint\":\"Optional. Maximum number of recipes per page: 1 to 100, default 50. Specify as a string. 1 ページの最大件数（任意。1〜100、既定 50。文字列で指定）\"},{\"name\":\"page\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"Page\",\"hint\":\"Optional. Page number: 1 or greater, default 1. Specify as a string. Use it to read the next page when truncated is true. ページ番号（任意。1 以上、既定 1。文字列で指定。truncated が true のときの続きの取得に使う）\"},{\"name\":\"running\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"Running\",\"hint\":\"Optional. true lists only running recipes, false lists only stopped recipes. Omit it to list all. 稼働中のレシピだけ true、停止中のレシピだけ false（任意。省略すると全部）\"},{\"name\":\"environment\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"操作対象の環境\",\"hint\":\"Required. Always specify `dev` or `prod` explicitly (never omit it, never guess it). It is the environment of the target Workato workspace, unrelated to the environment of the MCP connection (which gateway is used). `dev` または `prod` を必ず明示する。操作対象の workspace の環境で、MCP の接続の環境（どのゲートウェイを使うか）とは無関係\"},{\"name\":\"workspace\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"操作対象の workspace\",\"hint\":\"Required. Always specify the name of the target Workato workspace explicitly (never omit it, never guess it). Confirm the value with the List Workspaces tool, which returns the workspace and environment pairs that can be specified; use it together with environment. It is the workspace that contains the target project, unrelated to the environment of the MCP connection (which gateway is used). 操作対象の workspace の名前を必ず明示する（省略しない・推測で埋めない）。値は List Workspaces ツール（指定できる workspace と environment の組を返す）で確かめ、environment と組で指定する。対象プロジェクトがある workspace で、MCP の接続の環境（どのゲートウェイを使うか）とは無関係\"}]",
+      "result_schema_json": "[{\"name\":\"allowed\",\"type\":\"boolean\",\"optional\":false,\"control_type\":\"checkbox\"},{\"name\":\"reason\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"kind\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"count\",\"type\":\"integer\",\"optional\":true,\"control_type\":\"integer\"},{\"name\":\"truncated\",\"type\":\"boolean\",\"optional\":true,\"control_type\":\"checkbox\"},{\"name\":\"items_json\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"environment\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"workspace\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"}]"
+    },
+    "keyword": "trigger",
+    "name": "start_workflow",
+    "number": 0,
+    "provider": "workato_skill",
+    "skip": false,
+    "uuid": "c5ea801a-9474-4153-bd0d-c1dae30a016d",
+    "unfinished": false
+  },
+  "concurrency": 1,
+  "config": [
+    {
+      "account_id": {
+        "custom": true,
+        "folder": "Connections",
+        "name": "MCP Workato Ops | Workato Ops (Skill)",
+        "zip_name": "Connections/mcp_workato_ops_workato_ops_skill.connection.json"
+      },
+      "keyword": "application",
+      "personalization": true,
+      "provider": "workato_developer_api_gateway_skill__connector_2100034583_1796041788",
+      "skip_validation": false
+    },
+    {
+      "account_id": null,
+      "keyword": "application",
+      "provider": "workato_skill",
+      "skip_validation": false
+    }
+  ],
+  "description": "MCP ツール（Workato Ops MCP v2）: 指定したプロジェクト（project_id。workspace と environment で指定した操作対象のワークスペース）のレシピの一覧（id・name・running・folder_id・stopped_at・last_run_at・job_succeeded_count・job_failed_count・updated_at・config）を返す（running で稼働中・停止中を絞り込める。最大 100 件・既定 50 件。page で続きを取得）。操作対象は、必須の workspace と environment の組で指定する（指定できる組は List Workspaces ツールで確かめる。推測で埋めない）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（GET api/resource-list。kind は recipes に固定）を呼ぶ薄いラッパー。権限の判定（そのプロジェクトの閲覧権限）と、返す項目の絞り込み（許可リスト）はエンドポイント側で行い、このレシピは応答をそのまま返す（権限がない場合・プロジェクトが存在しない場合・取得に失敗した場合は allowed=false で、reason に固定文言が入る）。コネクタのエラー（認可の期限切れ・通信失敗など）は、固定文言（allowed=false）で返す。引数は workspace（必須）、environment（必須。dev または prod。MCP の接続の環境とは無関係）、project_id（必須。正の整数を文字列で指定。Project List ツールで確かめる）、running（任意。true または false）、limit（任意。1〜100、既定 50。文字列で指定）、page（任意。1 以上、既定 1。文字列で指定）。未指定の任意引数は、コネクタがクエリに載せない。結果は allowed / reason / workspace / environment / kind / count / truncated / items_json（JSON 配列の文字列。config は、そのレシピが使う接続の name・provider・account_id だけ）。各要素の id を Recipe Get の recipe_id・Job List の recipe_id に指定できる。読み取り専用。コード・webhook の URL・接続の資格情報・自由文のエラーは返さない。マスク（mask_data）: レシピの一覧を運ぶため、コネクタ呼び出しと成功時の return_result に付ける。 Skill 版: 認証済みユーザーは Start workflow の context.user_email を使用し、会話入力のメールアドレスは使用しない。",
+  "name": "Recipe List (Skill)",
+  "private": true,
+  "version": 2
+}

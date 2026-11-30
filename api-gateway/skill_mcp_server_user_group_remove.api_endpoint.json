@@ -1,0 +1,17 @@
+{
+  "api_group_id": {
+    "folder": "",
+    "name": "Workato Developer API Gateway",
+    "zip_name": "workato_developer_api_gateway.api_group.json"
+  },
+  "legacy": false,
+  "method": "POST",
+  "name": "MCP Server User Group Remove (Skill)",
+  "path": "skill-mcp-server-user-group-remove",
+  "recipe_id": {
+    "folder": "Endpoints",
+    "name": "Workato Developer API Gateway | Endpoint | MCP Server User Group Remove (Skill)",
+    "zip_name": "Endpoints/skill_workato_developer_api_gateway_endpoint_mcp_server_user_group_remove.recipe.json"
+  },
+  "validate_request": true
+}

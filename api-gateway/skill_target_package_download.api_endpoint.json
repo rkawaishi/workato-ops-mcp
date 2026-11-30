@@ -1,0 +1,18 @@
+{
+  "api_group_id": {
+    "folder": "",
+    "name": "Workato Developer API Gateway",
+    "zip_name": "workato_developer_api_gateway.api_group.json"
+  },
+  "legacy": false,
+  "method": "POST",
+  "name": "Target Package Download (Skill)",
+  "path": "skill-target-package-download",
+  "recipe_id": {
+    "folder": "Endpoints",
+    "name": "Workato Developer API Gateway | Endpoint | Target Package Download (Skill)",
+    "zip_name": "Endpoints/skill_workato_developer_api_gateway_endpoint_target_package_download.recipe.json"
+  },
+  "recipe_timeout": 40,
+  "validate_request": true
+}

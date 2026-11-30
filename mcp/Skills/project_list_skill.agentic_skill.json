@@ -1,0 +1,14 @@
+{
+  "name": "Project List (Skill)",
+  "references": {
+    "recipe_id": {
+      "id": {
+        "folder": "Skills",
+        "name": "Project List (Skill)",
+        "zip_name": "Skills/project_list_skill.recipe.json"
+      },
+      "type": "recipe"
+    }
+  },
+  "trigger_description": "MCP ツール（Workato Ops MCP v2）: 呼び出し元本人が閲覧できるプロジェクトの一覧（id・name・parent_id・is_project・project_id）を返す。操作対象は、必須の workspace と environment の組で指定する（指定できる組は List Workspaces ツールで確かめる。推測で埋めない）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（GET api/project-list）を呼ぶ薄いラッパー。権限の判定と、返す項目の絞り込み（許可リスト）はエンドポイント側で行い、このレシピは応答をそのまま返す（権限がない場合・取得に失敗した場合は allowed=false で、reason に固定文言が入る）。コネクタのエラー（認可の期限切れ・通信失敗など）は、固定文言（allowed=false）で返す。引数は workspace（必須。操作対象の workspace の名前。List Workspaces ツールで確かめる。推測で埋めない。MCP の接続の環境とは無関係）、environment（必須。dev または prod。操作対象の workspace の環境で、MCP の接続の環境とは無関係）。結果は allowed / reason / workspace（実際に使われた workspace。拒否・結果不明では空） / environment（実際に使われた環境。拒否・結果不明では空） / count / truncated / items_json（JSON 配列の文字列。各要素のキーは id, name, parent_id, is_project, project_id）。読み取り専用。コード・webhook の URL・接続の資格情報・自由文のエラーは返さない。マスク（mask_data）: プロジェクトの一覧を運ぶため、コネクタ呼び出しと成功時の return_result に付ける。"
+}

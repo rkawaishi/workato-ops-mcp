@@ -1,0 +1,892 @@
+{
+  "code": {
+    "as": "skill_000df0a6",
+    "block": [
+      {
+        "as": "try_get_job",
+        "block": [
+          {
+            "as": "get_job",
+            "comment": "hq-admin の API（GET api/job-get）を、接続ユーザー本人の Okta トークンで呼ぶ（VUA。トークンはコネクタが付与し、ジョブの入出力には出ない）。権限の判定はエンドポイント側（Authorize）が行い、ここでは応答をそのまま受け取る。任意の引数（include_data・max_chars）は、未指定のとき空文字になるが、コネクタが指定されたものだけをクエリに載せる（include_data の既定 false はエンドポイント側）。マスク（mask_data）: 他レシピのジョブの詳細（include_data=true ではステップの入出力の実データ。個人情報を含み得る）が通るため、このステップの入出力をジョブ履歴に平文で残さない（M5）。",
+            "extended_input_schema": [
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "ジョブが属する対象レシピの ID（正の整数を文字列で。target_environment で指定した環境の workspace のレシピ）。",
+                "label": "レシピ ID",
+                "name": "recipe_id",
+                "optional": false,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "取得するジョブの ID（例: j-AbnTedoc-ghKcck-CD。ジョブ一覧の items_json の id）。",
+                "label": "ジョブ ID",
+                "name": "job_id",
+                "optional": false,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "任意。既定は false。true を指定したときだけ、ステップの入出力（個人情報を含み得る）を返します。必要な場合のみ指定してください。",
+                "label": "ステップの入出力を含める",
+                "name": "include_data",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "include_data が true のときの、各ステップの入出力の最大文字数（任意。100〜2000、既定 500）。文字列で指定します。",
+                "label": "入出力の最大文字数",
+                "name": "max_chars",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "dev または prod など、操作対象の環境。空のときは既定の対象の環境。接続の「環境」（どのゲートウェイ・Okta を使うか）とは別の、操作対象の環境です。",
+                "label": "操作対象の環境",
+                "name": "target_environment",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "操作対象の workspace（例: coincheck-all）。空のときは既定の対象の workspace。操作対象の環境と組で、指定できる対象のどれかに完全一致する必要があります（指定できる組は list_workspaces で確かめられます）。接続の「環境」とは別です。",
+                "label": "操作対象の workspace",
+                "name": "target_workspace",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "name": "caller_email",
+                "type": "string",
+                "optional": false,
+                "control_type": "text",
+                "label": "認証済みユーザーのメールアドレス",
+                "hint": "Skill の Start workflow trigger の context.user_email をマッピングする内部項目。会話入力や任意のユーザー入力から設定しない。"
+              }
+            ],
+            "extended_output_schema": [
+              {
+                "control_type": "checkbox",
+                "extends_schema": false,
+                "label": "Allowed",
+                "name": "allowed",
+                "optional": false,
+                "parse_output": "boolean_conversion",
+                "type": "boolean"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Reason",
+                "name": "reason",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Job ID",
+                "name": "id",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Status",
+                "name": "status",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Started at",
+                "name": "started_at",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Completed at",
+                "name": "completed_at",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "checkbox",
+                "extends_schema": false,
+                "label": "Is error",
+                "name": "is_error",
+                "optional": true,
+                "parse_output": "boolean_conversion",
+                "type": "boolean"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Error",
+                "name": "error",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Lines JSON",
+                "name": "lines_json",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "checkbox",
+                "extends_schema": false,
+                "label": "Lines truncated",
+                "name": "lines_truncated",
+                "optional": true,
+                "parse_output": "boolean_conversion",
+                "type": "boolean"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Environment",
+                "name": "environment",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Workspace",
+                "name": "workspace",
+                "optional": true,
+                "type": "string"
+              }
+            ],
+            "input": {
+              "include_data": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_000df0a6\",\"path\":[\"parameters\",\"include_data\"]}')}",
+              "job_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_000df0a6\",\"path\":[\"parameters\",\"job_id\"]}')}",
+              "max_chars": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_000df0a6\",\"path\":[\"parameters\",\"max_chars\"]}')}",
+              "recipe_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_000df0a6\",\"path\":[\"parameters\",\"recipe_id\"]}')}",
+              "target_environment": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_000df0a6\",\"path\":[\"parameters\",\"environment\"]}')}",
+              "target_workspace": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_000df0a6\",\"path\":[\"parameters\",\"workspace\"]}')}",
+              "caller_email": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_000df0a6\",\"path\":[\"context\",\"user_email\"]}')}"
+            },
+            "keyword": "action",
+            "mask_data": true,
+            "name": "get_job",
+            "number": 2,
+            "provider": "workato_developer_api_gateway_skill__connector_2100034583_1796041788",
+            "skip": false,
+            "uuid": "0feb9072-54c4-4591-9602-f66cf9f9e1f7",
+            "visible_config_fields": [
+              "recipe_id",
+              "job_id",
+              "include_data",
+              "max_chars",
+              "target_environment",
+              "target_workspace",
+              "caller_email"
+            ]
+          },
+          {
+            "as": "return_result_job",
+            "comment": "成功（HTTP 2xx）: エンドポイントの応答の項目をそのまま返す。allowed・is_error・lines_truncated は定数ではなくアクションの出力 pill を渡す（拒否・不存在・取得失敗のときは allowed=false と reason だけが返り、他の項目は空）。error はジョブ自体のエラー要約（呼び出しの失敗理由は reason）。マスク（mask_data）: 他レシピのジョブの詳細（lines_json。include_data=true では入出力の実データ）を運ぶため、このステップの入出力をジョブ履歴に平文で残さない（M5）。",
+            "extended_input_schema": [
+              {
+                "extends_schema": false,
+                "label": "Result",
+                "name": "result",
+                "properties": [
+                  {
+                    "control_type": "checkbox",
+                    "extends_schema": false,
+                    "label": "Allowed",
+                    "name": "allowed",
+                    "optional": false,
+                    "parse_output": "boolean_conversion",
+                    "render_input": "boolean_conversion",
+                    "toggle_field": {
+                      "control_type": "text",
+                      "label": "Allowed",
+                      "name": "allowed",
+                      "optional": false,
+                      "toggle_hint": "Use custom value",
+                      "type": "boolean"
+                    },
+                    "toggle_hint": "Select from option list",
+                    "type": "boolean"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Reason",
+                    "name": "reason",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Job ID",
+                    "name": "id",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Status",
+                    "name": "status",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Started at",
+                    "name": "started_at",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Completed at",
+                    "name": "completed_at",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "checkbox",
+                    "extends_schema": false,
+                    "label": "Is error",
+                    "name": "is_error",
+                    "optional": true,
+                    "parse_output": "boolean_conversion",
+                    "render_input": "boolean_conversion",
+                    "toggle_field": {
+                      "control_type": "text",
+                      "label": "Is error",
+                      "name": "is_error",
+                      "optional": true,
+                      "toggle_hint": "Use custom value",
+                      "type": "boolean"
+                    },
+                    "toggle_hint": "Select from option list",
+                    "type": "boolean"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Error",
+                    "name": "error",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Lines JSON",
+                    "name": "lines_json",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "checkbox",
+                    "extends_schema": false,
+                    "label": "Lines truncated",
+                    "name": "lines_truncated",
+                    "optional": true,
+                    "parse_output": "boolean_conversion",
+                    "render_input": "boolean_conversion",
+                    "toggle_field": {
+                      "control_type": "text",
+                      "label": "Lines truncated",
+                      "name": "lines_truncated",
+                      "optional": true,
+                      "toggle_hint": "Use custom value",
+                      "type": "boolean"
+                    },
+                    "toggle_hint": "Select from option list",
+                    "type": "boolean"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Environment",
+                    "name": "environment",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Workspace",
+                    "name": "workspace",
+                    "optional": true,
+                    "type": "string"
+                  }
+                ],
+                "type": "object"
+              }
+            ],
+            "extended_output_schema": [
+              {
+                "extends_schema": false,
+                "label": "Result",
+                "name": "result",
+                "properties": [
+                  {
+                    "control_type": "checkbox",
+                    "extends_schema": false,
+                    "label": "Allowed",
+                    "name": "allowed",
+                    "optional": false,
+                    "parse_output": "boolean_conversion",
+                    "render_input": "boolean_conversion",
+                    "toggle_field": {
+                      "control_type": "text",
+                      "label": "Allowed",
+                      "name": "allowed",
+                      "optional": false,
+                      "toggle_hint": "Use custom value",
+                      "type": "boolean"
+                    },
+                    "toggle_hint": "Select from option list",
+                    "type": "boolean"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Reason",
+                    "name": "reason",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Job ID",
+                    "name": "id",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Status",
+                    "name": "status",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Started at",
+                    "name": "started_at",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Completed at",
+                    "name": "completed_at",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "checkbox",
+                    "extends_schema": false,
+                    "label": "Is error",
+                    "name": "is_error",
+                    "optional": true,
+                    "parse_output": "boolean_conversion",
+                    "render_input": "boolean_conversion",
+                    "toggle_field": {
+                      "control_type": "text",
+                      "label": "Is error",
+                      "name": "is_error",
+                      "optional": true,
+                      "toggle_hint": "Use custom value",
+                      "type": "boolean"
+                    },
+                    "toggle_hint": "Select from option list",
+                    "type": "boolean"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Error",
+                    "name": "error",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Lines JSON",
+                    "name": "lines_json",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "checkbox",
+                    "extends_schema": false,
+                    "label": "Lines truncated",
+                    "name": "lines_truncated",
+                    "optional": true,
+                    "parse_output": "boolean_conversion",
+                    "render_input": "boolean_conversion",
+                    "toggle_field": {
+                      "control_type": "text",
+                      "label": "Lines truncated",
+                      "name": "lines_truncated",
+                      "optional": true,
+                      "toggle_hint": "Use custom value",
+                      "type": "boolean"
+                    },
+                    "toggle_hint": "Select from option list",
+                    "type": "boolean"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Environment",
+                    "name": "environment",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Workspace",
+                    "name": "workspace",
+                    "optional": true,
+                    "type": "string"
+                  }
+                ],
+                "type": "object"
+              }
+            ],
+            "input": {
+              "result": {
+                "allowed": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"get_job\",\"path\":[\"allowed\"]}')}",
+                "completed_at": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"get_job\",\"path\":[\"completed_at\"]}')}",
+                "environment": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"get_job\",\"path\":[\"environment\"]}')}",
+                "error": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"get_job\",\"path\":[\"error\"]}')}",
+                "id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"get_job\",\"path\":[\"id\"]}')}",
+                "is_error": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"get_job\",\"path\":[\"is_error\"]}')}",
+                "lines_json": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"get_job\",\"path\":[\"lines_json\"]}')}",
+                "lines_truncated": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"get_job\",\"path\":[\"lines_truncated\"]}')}",
+                "reason": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"get_job\",\"path\":[\"reason\"]}')}",
+                "started_at": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"get_job\",\"path\":[\"started_at\"]}')}",
+                "status": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"get_job\",\"path\":[\"status\"]}')}",
+                "workspace": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"get_job\",\"path\":[\"workspace\"]}')}"
+              }
+            },
+            "keyword": "action",
+            "mask_data": true,
+            "name": "workflow_return_result",
+            "number": 3,
+            "provider": "workato_skill",
+            "skip": false,
+            "toggleCfg": {
+              "result.allowed": true,
+              "result.is_error": true,
+              "result.lines_truncated": true
+            },
+            "uuid": "9b52b8f5-2e1d-4172-93d3-50da513d48dc",
+            "visible_config_fields": [
+              "result",
+              "result.allowed",
+              "result.reason",
+              "result.id",
+              "result.status",
+              "result.started_at",
+              "result.completed_at",
+              "result.is_error",
+              "result.error",
+              "result.lines_json",
+              "result.lines_truncated",
+              "result.environment",
+              "result.workspace"
+            ]
+          },
+          {
+            "as": "catch_get_job",
+            "block": [
+              {
+                "as": "return_result_failed",
+                "comment": "失敗: allowed=false＋固定文言。エラーメッセージ（トークン・内部の理由・応答本文を含み得る）の pill は参照しない。認可の期限切れ（401）・通信失敗・非 2xx のどれでも同じ固定文言（結果不明の場合の再試行は、読み取り専用なので安全）。",
+                "extended_input_schema": [
+                  {
+                    "extends_schema": false,
+                    "label": "Result",
+                    "name": "result",
+                    "properties": [
+                      {
+                        "control_type": "checkbox",
+                        "extends_schema": false,
+                        "label": "Allowed",
+                        "name": "allowed",
+                        "optional": false,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "Allowed",
+                          "name": "allowed",
+                          "optional": false,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Reason",
+                        "name": "reason",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Job ID",
+                        "name": "id",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Status",
+                        "name": "status",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Started at",
+                        "name": "started_at",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Completed at",
+                        "name": "completed_at",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "checkbox",
+                        "extends_schema": false,
+                        "label": "Is error",
+                        "name": "is_error",
+                        "optional": true,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "Is error",
+                          "name": "is_error",
+                          "optional": true,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Error",
+                        "name": "error",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Lines JSON",
+                        "name": "lines_json",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "checkbox",
+                        "extends_schema": false,
+                        "label": "Lines truncated",
+                        "name": "lines_truncated",
+                        "optional": true,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "Lines truncated",
+                          "name": "lines_truncated",
+                          "optional": true,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Environment",
+                        "name": "environment",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Workspace",
+                        "name": "workspace",
+                        "optional": true,
+                        "type": "string"
+                      }
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "extended_output_schema": [
+                  {
+                    "extends_schema": false,
+                    "label": "Result",
+                    "name": "result",
+                    "properties": [
+                      {
+                        "control_type": "checkbox",
+                        "extends_schema": false,
+                        "label": "Allowed",
+                        "name": "allowed",
+                        "optional": false,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "Allowed",
+                          "name": "allowed",
+                          "optional": false,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Reason",
+                        "name": "reason",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Job ID",
+                        "name": "id",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Status",
+                        "name": "status",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Started at",
+                        "name": "started_at",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Completed at",
+                        "name": "completed_at",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "checkbox",
+                        "extends_schema": false,
+                        "label": "Is error",
+                        "name": "is_error",
+                        "optional": true,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "Is error",
+                          "name": "is_error",
+                          "optional": true,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Error",
+                        "name": "error",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Lines JSON",
+                        "name": "lines_json",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "checkbox",
+                        "extends_schema": false,
+                        "label": "Lines truncated",
+                        "name": "lines_truncated",
+                        "optional": true,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "Lines truncated",
+                          "name": "lines_truncated",
+                          "optional": true,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Environment",
+                        "name": "environment",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Workspace",
+                        "name": "workspace",
+                        "optional": true,
+                        "type": "string"
+                      }
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "input": {
+                  "result": {
+                    "allowed": "false",
+                    "reason": "the request could not be completed; try again later"
+                  }
+                },
+                "keyword": "action",
+                "name": "workflow_return_result",
+                "number": 5,
+                "provider": "workato_skill",
+                "skip": false,
+                "toggleCfg": {
+                  "result.allowed": true
+                },
+                "uuid": "1d59b03c-589d-4af3-b0d7-b6f2ce025466",
+                "visible_config_fields": [
+                  "result",
+                  "result.allowed",
+                  "result.reason"
+                ]
+              }
+            ],
+            "comment": "コネクタの固定エラー（401＝認可が必要／期限切れ、その他の非 2xx、タイムアウトなど）をここで受ける。再試行しない（max_retry_count=0。再送しない方針）。副作用のあるステップは置かない。",
+            "input": {
+              "max_retry_count": "0",
+              "retry_interval": "2"
+            },
+            "keyword": "catch",
+            "number": 4,
+            "skip": false,
+            "uuid": "85fda891-3cf9-4b5e-aa4c-a711cff36ec6"
+          }
+        ],
+        "comment": "コネクタ呼び出しとその結果の返却を、エラー監視で囲む（トップレベルはこの try 1 つだけ）。例外は catch で固定文言にする。",
+        "input": {},
+        "keyword": "try",
+        "number": 1,
+        "skip": false,
+        "uuid": "0a7071c2-6691-47db-a01d-58e2f78ae772"
+      }
+    ],
+    "comment": "MCP ツールの入力（レシピ ID・ジョブ ID と、任意の include_data・max_chars）。マスク（mask_data）不要の理由: 入力は ID とオプションだけで、秘密・個人情報を含まない（ジョブの実データは出力側にだけ現れる。本人の特定は、この入力ではなく VUA の接続の Okta トークンで行う）。",
+    "input": {
+      "requires_user_confirmation": "false",
+      "description": "MCP ツール（Workato Ops MCP v2）: workspace と environment で指定した操作対象のワークスペースの指定レシピ（recipe_id）の、指定ジョブ（job_id）の詳細（ステップごとの状態・エラー）を返す。操作対象は、必須の workspace と environment の組で指定する（指定できる組は List Workspaces ツールで確かめる。推測で埋めない）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（GET api/job-get）を呼ぶ薄いラッパー。権限の判定（そのレシピが属するプロジェクトでのジョブ履歴の閲覧権限）はエンドポイント側（Authorize）で行い、このレシピは応答をそのまま返す（呼び出し元の検証に失敗した場合・権限がない場合・レシピやジョブが存在しない場合は、いずれも allowed=false。理由は区別しない）。コネクタのエラー（認可の期限切れ・通信失敗など）は、固定文言（allowed=false）で返す。引数は workspace（必須。操作対象の workspace の名前。List Workspaces ツールで確かめる。推測で埋めない。MCP の接続の環境とは無関係）、environment（必須。dev または prod。操作対象の workspace の環境で、MCP の接続の環境とは無関係）、recipe_id（必須。正の整数を文字列で指定）、job_id（必須。例: j-AbnTedoc-ghKcck-CD。Job List の items_json の id）、include_data（任意。既定は false で、この間はステップの入出力を一切返さない。true を指定したときだけステップの入出力（個人情報を含み得る）を返すため、必要な場合のみ指定すること）、max_chars（任意。100〜2000、既定 500。include_data=true のときの各ステップ入出力の最大文字数。文字列で指定）。未指定の任意引数は、コネクタがクエリに載せない。結果は allowed / reason / id / status / started_at / completed_at / is_error / error / lines_json / lines_truncated / workspace（実際に使われた workspace。拒否・結果不明では空） / environment（実際に使われた環境。拒否・結果不明では空）。lines_json は JSON 配列の文字列。reason は呼び出しの失敗理由、error はジョブ自体のエラー要約。読み取り専用。マスク（mask_data）: 他レシピのジョブの詳細（include_data=true では入出力の実データ。個人情報を含み得る）を運ぶため、コネクタ呼び出しと成功時の return_result に付ける。",
+      "parameters_schema_json": "[{\"name\":\"recipe_id\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"Recipe ID\",\"hint\":\"Recipe ID the job belongs to: a positive integer as a string (a recipe in the workspace of the given environment). ジョブが属する対象レシピのID（正の整数。environment で指定した環境の workspace のレシピ。文字列で指定）\"},{\"name\":\"job_id\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"Job ID\",\"hint\":\"Job ID to retrieve, for example j-AbnTedoc-ghKcck-CD (the id in the items_json of the Job List tool). 取得するジョブのID（例: j-AbnTedoc-ghKcck-CD。Job List の items_json の id）\"},{\"name\":\"include_data\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"Include data\",\"hint\":\"Optional. Default false: no step input/output is returned. Set to true ONLY when the step input/output is really needed (it can contain personal information). 任意。既定は false。true のときだけステップの入出力（個人情報を含み得る）を返す。必要な場合のみ指定\"},{\"name\":\"max_chars\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"Max chars\",\"hint\":\"Optional. 100 to 2000, default 500: the maximum length of each step input/output when include_data is true. Specify as a string. include_data=true のときの各ステップ入出力の最大文字数（任意。100〜2000、既定500）\"},{\"name\":\"environment\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"操作対象の環境\",\"hint\":\"Required. Always specify `dev` or `prod` explicitly (never omit it, never guess it). It is the environment of the target Workato workspace, unrelated to the environment of the MCP connection (which gateway is used). `dev` または `prod` を必ず明示する。操作対象の workspace の環境で、MCP の接続の環境（どのゲートウェイを使うか）とは無関係\"},{\"name\":\"workspace\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"操作対象の workspace\",\"hint\":\"Required. Always specify the name of the target Workato workspace explicitly (never omit it, never guess it). Confirm the value with the List Workspaces tool, which returns the workspace and environment pairs that can be specified; use it together with environment. It is the workspace that contains the target recipe, unrelated to the environment of the MCP connection (which gateway is used). 操作対象の workspace の名前を必ず明示する（省略しない・推測で埋めない）。値は List Workspaces ツール（指定できる workspace と environment の組を返す）で確かめ、environment と組で指定する。対象レシピがある workspace で、MCP の接続の環境（どのゲートウェイを使うか）とは無関係\"}]",
+      "result_schema_json": "[{\"name\":\"allowed\",\"type\":\"boolean\",\"optional\":false,\"control_type\":\"checkbox\"},{\"name\":\"reason\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"id\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"status\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"started_at\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"completed_at\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"is_error\",\"type\":\"boolean\",\"optional\":true,\"control_type\":\"checkbox\"},{\"name\":\"error\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"lines_json\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"lines_truncated\",\"type\":\"boolean\",\"optional\":true,\"control_type\":\"checkbox\"},{\"name\":\"environment\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"workspace\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"}]"
+    },
+    "keyword": "trigger",
+    "name": "start_workflow",
+    "number": 0,
+    "provider": "workato_skill",
+    "skip": false,
+    "uuid": "167afea9-6c4b-488d-8b7e-1fd3d2fa802d",
+    "unfinished": false
+  },
+  "concurrency": 1,
+  "config": [
+    {
+      "account_id": {
+        "custom": true,
+        "folder": "Connections",
+        "name": "MCP Workato Ops | Workato Ops (Skill)",
+        "zip_name": "Connections/mcp_workato_ops_workato_ops_skill.connection.json"
+      },
+      "keyword": "application",
+      "personalization": true,
+      "provider": "workato_developer_api_gateway_skill__connector_2100034583_1796041788",
+      "skip_validation": false
+    },
+    {
+      "account_id": null,
+      "keyword": "application",
+      "provider": "workato_skill",
+      "skip_validation": false
+    }
+  ],
+  "description": "MCP ツール（Workato Ops MCP v2）: workspace と environment で指定した操作対象のワークスペースの指定レシピ（recipe_id）の、指定ジョブ（job_id）の詳細（ステップごとの状態・エラー）を返す。操作対象は、必須の workspace と environment の組で指定する（指定できる組は List Workspaces ツールで確かめる。推測で埋めない）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（GET api/job-get）を呼ぶ薄いラッパー。権限の判定（そのレシピが属するプロジェクトでのジョブ履歴の閲覧権限）はエンドポイント側（Authorize）で行い、このレシピは応答をそのまま返す（呼び出し元の検証に失敗した場合・権限がない場合・レシピやジョブが存在しない場合は、いずれも allowed=false。理由は区別しない）。コネクタのエラー（認可の期限切れ・通信失敗など）は、固定文言（allowed=false）で返す。引数は workspace（必須。操作対象の workspace の名前。List Workspaces ツールで確かめる。推測で埋めない。MCP の接続の環境とは無関係）、environment（必須。dev または prod。操作対象の workspace の環境で、MCP の接続の環境とは無関係）、recipe_id（必須。正の整数を文字列で指定）、job_id（必須。例: j-AbnTedoc-ghKcck-CD。Job List の items_json の id）、include_data（任意。既定は false で、この間はステップの入出力を一切返さない。true を指定したときだけステップの入出力（個人情報を含み得る）を返すため、必要な場合のみ指定すること）、max_chars（任意。100〜2000、既定 500。include_data=true のときの各ステップ入出力の最大文字数。文字列で指定）。未指定の任意引数は、コネクタがクエリに載せない。結果は allowed / reason / id / status / started_at / completed_at / is_error / error / lines_json / lines_truncated / workspace（実際に使われた workspace。拒否・結果不明では空） / environment（実際に使われた環境。拒否・結果不明では空）。lines_json は JSON 配列の文字列。reason は呼び出しの失敗理由、error はジョブ自体のエラー要約。読み取り専用。マスク（mask_data）: 他レシピのジョブの詳細（include_data=true では入出力の実データ。個人情報を含み得る）を運ぶため、コネクタ呼び出しと成功時の return_result に付ける。 Skill 版: 認証済みユーザーは Start workflow の context.user_email を使用し、会話入力のメールアドレスは使用しない。",
+  "name": "Job Get (Skill)",
+  "private": true,
+  "version": 2
+}

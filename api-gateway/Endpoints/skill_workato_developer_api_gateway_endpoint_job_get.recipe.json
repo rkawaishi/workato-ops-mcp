@@ -1,0 +1,1975 @@
+{
+  "code": {
+    "as": "receive_request",
+    "block": [
+      {
+        "as": "try_authorize",
+        "block": [
+          {
+            "as": "call_recipe_authorize",
+            "comment": "Authorize（共有部品）に呼び出し元メール（JWT の email）・操作名(jobs_get)・環境(リクエストの environment。生の値。空は既定の対象で補う。値の拒否と正規化は Authorize が行う)・リソース(recipe)を渡し、本人確認＋所属解決＋権限ゲートを一括で行う。呼び出し元のメール（個人情報）が通るステップなので mask_data。resource_id は呼び出し元が指定した recipe_id（所属プロジェクトは Authorize が、正規化した環境の接続で解決してproject_id として返す）。結果の environment は、正規化した環境（許可のときのみ）。reveal_reason は渡さない（拒否理由は Authorize の固定文言: 対象に見つからなかった=NF・権限なし=PD・確認の失敗=PCF。ジョブが無いときの NFJ は、ゲートを通った後に executor の結果で返す。ADR-0017）。ADR-0016 決定 3: workspace はリクエストの workspace（任意。生の値。空の補い・接続の対象リストとの照合・拒否は Authorize の resolve_target が行う）。結果の workspace・environment・target は、確定した値（許可のときのみ）。",
+            "dynamicPickListSelection": {
+              "flow_id": "Workato Developer API Gateway | Authorize"
+            },
+            "extended_input_schema": {
+              "extends_schema": false,
+              "label": "Parameters",
+              "name": "parameters",
+              "properties": [
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "呼び出し元のメール（API クライアントが検証した JWT の email。マスク対象）",
+                  "name": "caller_email",
+                  "optional": false,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Operation（ゲートの操作名。例 deploy_status / recipes_stop）",
+                  "name": "operation",
+                  "optional": false,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Environment（任意。空なら既定の対象の環境）",
+                  "name": "environment",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Resource kind (deployment | recipe | project | none)",
+                  "name": "resource_kind",
+                  "optional": false,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Resource ID",
+                  "name": "resource_id",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Reveal reason（true を渡すと、ゲートの拒否理由をそのまま返す）",
+                  "name": "reveal_reason",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Workspace（任意。例 default。空なら既定の対象〔接続の default_target〕の workspace。resolve_target が接続の対象リストと完全一致で照合する）",
+                  "name": "workspace",
+                  "optional": true,
+                  "type": "string"
+                }
+              ],
+              "type": "object"
+            },
+            "extended_output_schema": {
+              "extends_schema": false,
+              "label": "Result",
+              "name": "result",
+              "properties": [
+                {
+                  "control_type": "checkbox",
+                  "extends_schema": false,
+                  "label": "Allowed",
+                  "name": "allowed",
+                  "optional": false,
+                  "parse_output": "boolean_conversion",
+                  "render_input": "boolean_conversion",
+                  "toggle_field": {
+                    "control_type": "text",
+                    "label": "Allowed",
+                    "name": "allowed",
+                    "optional": false,
+                    "toggle_hint": "Use custom value",
+                    "type": "boolean"
+                  },
+                  "toggle_hint": "Select from option list",
+                  "type": "boolean"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Reason",
+                  "name": "reason",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Email",
+                  "name": "email",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Project ID",
+                  "name": "project_id",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Environment",
+                  "name": "environment",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Workspace",
+                  "name": "workspace",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "extends_schema": false,
+                  "label": "Target",
+                  "name": "target",
+                  "optional": true,
+                  "type": "string"
+                }
+              ],
+              "type": "object"
+            },
+            "input": {
+              "flow_id": {
+                "folder": "Functions",
+                "name": "Workato Developer API Gateway | Authorize",
+                "zip_name": "Functions/workato_developer_api_gateway_authorize.recipe.json"
+              },
+              "parameters": {
+                "caller_email": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"caller_email\"]}').to_s",
+                "environment": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"environment\"]}')}",
+                "operation": "jobs_get",
+                "resource_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"recipe_id\"]}')}",
+                "resource_kind": "recipe",
+                "workspace": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"workspace\"]}')}"
+              }
+            },
+            "keyword": "action",
+            "mask_data": true,
+            "name": "call_recipe",
+            "number": 2,
+            "provider": "workato_recipe_function",
+            "skip": false,
+            "uuid": "77692c5a-eaeb-4a9f-956d-644ce240d9fb",
+            "visible_config_fields": [
+              "flow_id",
+              "parameters",
+              "parameters.caller_email",
+              "parameters.operation",
+              "parameters.environment",
+              "parameters.resource_kind",
+              "parameters.resource_id",
+              "parameters.workspace"
+            ]
+          },
+          {
+            "as": "catch_authorize",
+            "block": {
+              "as": "return_response_authorize_exception",
+              "comment": "Authorize の呼び出しが例外（停止中・タイムアウトなど）: 固定文言で拒否して終了（fail closed。executor は呼ばない。catch がフォールスルーしても allowed が空のため if_authorized の else に倒れる）",
+              "extended_input_schema": [
+                {
+                  "change_on_blur": true,
+                  "control_type": "select",
+                  "extends_schema": true,
+                  "label": "Response",
+                  "name": "http_status_code",
+                  "pick_list": [
+                    "200",
+                    "200"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "label": "Response body",
+                  "name": "response",
+                  "properties": [
+                    {
+                      "control_type": "checkbox",
+                      "label": "allowed",
+                      "name": "allowed",
+                      "optional": false,
+                      "parse_output": "boolean_conversion",
+                      "render_input": "boolean_conversion",
+                      "toggle_field": {
+                        "control_type": "text",
+                        "label": "allowed",
+                        "name": "allowed",
+                        "optional": false,
+                        "toggle_hint": "Use custom value",
+                        "type": "boolean"
+                      },
+                      "toggle_hint": "Select from option list",
+                      "type": "boolean"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "reason",
+                      "name": "reason",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "id",
+                      "name": "id",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "status",
+                      "name": "status",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "started_at",
+                      "name": "started_at",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "completed_at",
+                      "name": "completed_at",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "checkbox",
+                      "label": "is_error",
+                      "name": "is_error",
+                      "optional": true,
+                      "parse_output": "boolean_conversion",
+                      "render_input": "boolean_conversion",
+                      "toggle_field": {
+                        "control_type": "text",
+                        "label": "is_error",
+                        "name": "is_error",
+                        "optional": true,
+                        "toggle_hint": "Use custom value",
+                        "type": "boolean"
+                      },
+                      "toggle_hint": "Select from option list",
+                      "type": "boolean"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "error",
+                      "name": "error",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "lines_json",
+                      "name": "lines_json",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "checkbox",
+                      "label": "lines_truncated",
+                      "name": "lines_truncated",
+                      "optional": true,
+                      "parse_output": "boolean_conversion",
+                      "render_input": "boolean_conversion",
+                      "toggle_field": {
+                        "control_type": "text",
+                        "label": "lines_truncated",
+                        "name": "lines_truncated",
+                        "optional": true,
+                        "toggle_hint": "Use custom value",
+                        "type": "boolean"
+                      },
+                      "toggle_hint": "Select from option list",
+                      "type": "boolean"
+                    }
+                  ],
+                  "type": "object"
+                }
+              ],
+              "extended_output_schema": [
+                {
+                  "change_on_blur": true,
+                  "control_type": "select",
+                  "extends_schema": true,
+                  "label": "Response",
+                  "name": "http_status_code",
+                  "pick_list": [
+                    "200",
+                    "200"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "label": "Response body",
+                  "name": "response",
+                  "properties": {
+                    "control_type": "text",
+                    "label": "Body",
+                    "name": "body",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              ],
+              "input": {
+                "http_status_code": "200",
+                "response": {
+                  "allowed": "=false",
+                  "reason": "permission check failed; the operation was not executed"
+                }
+              },
+              "keyword": "action",
+              "name": "return_response",
+              "number": 4,
+              "provider": "workato_api_platform",
+              "toggleCfg": {
+                "response.allowed": true
+              },
+              "uuid": "47228ae2-0408-4352-a320-671ff297e7a1"
+            },
+            "comment": "Authorize の例外は詳細（トークン・内部の理由）を漏らさず固定文言で deny",
+            "input": {
+              "max_retry_count": "0",
+              "retry_interval": "2"
+            },
+            "keyword": "catch",
+            "number": 3,
+            "skip": false,
+            "uuid": "87338792-af3e-478a-a843-ec305d52c644"
+          }
+        ],
+        "comment": "Authorize（本人確認＋所属解決＋権限ゲート）の呼び出しをエラー監視。例外は catch で固定文言 deny",
+        "input": {},
+        "keyword": "try",
+        "number": 1,
+        "skip": false,
+        "uuid": "b1db2342-8ca5-4421-ad95-b1b40c8d7f69"
+      },
+      {
+        "as": "if_authorized",
+        "block": [
+          {
+            "as": "try_get",
+            "block": [
+              {
+                "as": "call_recipe_get",
+                "comment": "特権入口(get): Jobs Query Execute (privileged executor)（dev 版）を直接呼ぶ（ルーターは使わない。ADR-0016 決定 2）。target は Authorize の結果の target（確定した正規形 <workspace>:<environment>。リクエストの値ではない）を渡し、executor がその対象のトークンで読む。Authorize が返した project_id を expected_project_id として渡す（executor が読み取り直前に所属を再取得して一致した場合のみ取得する）。include_data / max_chars は呼び出し元の指定を文字列のまま渡す（include_data は 'true' のときだけ入出力を返す）。他レシピのジョブ詳細（入出力を含み得る）が通るため mask_data。読み取り専用のためリトライしない。executor は、job_get が HTTP 404（ジョブが無い）のとき result.not_found を明示の true で返す（ADR-0017。欠落・false は『見つからなかった』と扱わない）",
+                "dynamicPickListSelection": {
+                  "flow_id": "Workato Developer API Gateway | Jobs Query Execute (privileged executor)"
+                },
+                "extended_input_schema": {
+                  "extends_schema": false,
+                  "label": "Parameters",
+                  "name": "parameters",
+                  "properties": [
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Mode",
+                      "name": "mode",
+                      "optional": false,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Recipe ID",
+                      "name": "recipe_id",
+                      "optional": false,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Job ID",
+                      "name": "job_id",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Status",
+                      "name": "status",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Limit",
+                      "name": "limit",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Include data",
+                      "name": "include_data",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Max chars",
+                      "name": "max_chars",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Expected project ID",
+                      "name": "expected_project_id",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Target",
+                      "name": "target",
+                      "optional": true,
+                      "type": "string"
+                    }
+                  ],
+                  "type": "object"
+                },
+                "extended_output_schema": {
+                  "extends_schema": false,
+                  "label": "Result",
+                  "name": "result",
+                  "properties": [
+                    {
+                      "control_type": "checkbox",
+                      "extends_schema": false,
+                      "label": "OK",
+                      "name": "ok",
+                      "optional": false,
+                      "parse_output": "boolean_conversion",
+                      "render_input": "boolean_conversion",
+                      "toggle_field": {
+                        "control_type": "text",
+                        "label": "OK",
+                        "name": "ok",
+                        "optional": false,
+                        "toggle_hint": "Use custom value",
+                        "type": "boolean"
+                      },
+                      "toggle_hint": "Select from option list",
+                      "type": "boolean"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Error",
+                      "name": "error",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Project ID",
+                      "name": "project_id",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "integer",
+                      "extends_schema": false,
+                      "label": "Recipe ID",
+                      "name": "recipe_id",
+                      "optional": true,
+                      "parse_output": "integer_conversion",
+                      "type": "integer"
+                    },
+                    {
+                      "control_type": "integer",
+                      "extends_schema": false,
+                      "label": "Count",
+                      "name": "count",
+                      "optional": true,
+                      "parse_output": "integer_conversion",
+                      "type": "integer"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Items JSON",
+                      "name": "items_json",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Job ID",
+                      "name": "id",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Status",
+                      "name": "status",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Started at",
+                      "name": "started_at",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Completed at",
+                      "name": "completed_at",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "checkbox",
+                      "extends_schema": false,
+                      "label": "Is error",
+                      "name": "is_error",
+                      "optional": true,
+                      "parse_output": "boolean_conversion",
+                      "render_input": "boolean_conversion",
+                      "toggle_field": {
+                        "control_type": "text",
+                        "label": "Is error",
+                        "name": "is_error",
+                        "optional": true,
+                        "toggle_hint": "Use custom value",
+                        "type": "boolean"
+                      },
+                      "toggle_hint": "Select from option list",
+                      "type": "boolean"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Job error",
+                      "name": "job_error",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "integer",
+                      "extends_schema": false,
+                      "label": "Calling recipe ID",
+                      "name": "calling_recipe_id",
+                      "optional": true,
+                      "parse_output": "integer_conversion",
+                      "type": "integer"
+                    },
+                    {
+                      "control_type": "text",
+                      "extends_schema": false,
+                      "label": "Lines JSON",
+                      "name": "lines_json",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "checkbox",
+                      "extends_schema": false,
+                      "label": "Lines truncated",
+                      "name": "lines_truncated",
+                      "optional": true,
+                      "parse_output": "boolean_conversion",
+                      "render_input": "boolean_conversion",
+                      "toggle_field": {
+                        "control_type": "text",
+                        "label": "Lines truncated",
+                        "name": "lines_truncated",
+                        "optional": true,
+                        "toggle_hint": "Use custom value",
+                        "type": "boolean"
+                      },
+                      "toggle_hint": "Select from option list",
+                      "type": "boolean"
+                    },
+                    {
+                      "control_type": "checkbox",
+                      "extends_schema": false,
+                      "label": "Not found",
+                      "name": "not_found",
+                      "optional": true,
+                      "parse_output": "boolean_conversion",
+                      "render_input": "boolean_conversion",
+                      "toggle_field": {
+                        "control_type": "text",
+                        "label": "Not found",
+                        "name": "not_found",
+                        "optional": true,
+                        "toggle_hint": "Use custom value",
+                        "type": "boolean"
+                      },
+                      "toggle_hint": "Select from option list",
+                      "type": "boolean"
+                    }
+                  ],
+                  "type": "object"
+                },
+                "input": {
+                  "flow_id": {
+                    "folder": "Executors",
+                    "name": "Workato Developer API Gateway | Jobs Query Execute (privileged executor)",
+                    "zip_name": "Executors/workato_developer_api_gateway_jobs_query_execute_privileged_executor.recipe.json"
+                  },
+                  "parameters": {
+                    "expected_project_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_authorize\",\"path\":[\"result\",\"project_id\"]}')}",
+                    "include_data": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"include_data\"]}')}",
+                    "job_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"job_id\"]}')}",
+                    "max_chars": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"max_chars\"]}')}",
+                    "mode": "get",
+                    "recipe_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"recipe_id\"]}')}",
+                    "target": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_authorize\",\"path\":[\"result\",\"target\"]}')}"
+                  }
+                },
+                "keyword": "action",
+                "mask_data": true,
+                "name": "call_recipe",
+                "number": 7,
+                "provider": "workato_recipe_function",
+                "skip": false,
+                "uuid": "bed3d36e-0b16-4d92-b2ea-2bfde84cec74",
+                "visible_config_fields": [
+                  "flow_id",
+                  "parameters",
+                  "parameters.mode",
+                  "parameters.recipe_id",
+                  "parameters.job_id",
+                  "parameters.include_data",
+                  "parameters.max_chars",
+                  "parameters.expected_project_id",
+                  "parameters.target"
+                ]
+              },
+              {
+                "as": "catch_get",
+                "block": {
+                  "as": "return_response_get_exception",
+                  "comment": "executor が例外: 固定文言で拒否して終了（読み取り専用なので再試行可。catch がフォールスルーしても ok が空のため if_get_ok の else に倒れる）",
+                  "extended_input_schema": [
+                    {
+                      "change_on_blur": true,
+                      "control_type": "select",
+                      "extends_schema": true,
+                      "label": "Response",
+                      "name": "http_status_code",
+                      "pick_list": [
+                        "200",
+                        "200"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "label": "Response body",
+                      "name": "response",
+                      "properties": [
+                        {
+                          "control_type": "checkbox",
+                          "label": "allowed",
+                          "name": "allowed",
+                          "optional": false,
+                          "parse_output": "boolean_conversion",
+                          "render_input": "boolean_conversion",
+                          "toggle_field": {
+                            "control_type": "text",
+                            "label": "allowed",
+                            "name": "allowed",
+                            "optional": false,
+                            "toggle_hint": "Use custom value",
+                            "type": "boolean"
+                          },
+                          "toggle_hint": "Select from option list",
+                          "type": "boolean"
+                        },
+                        {
+                          "control_type": "text",
+                          "label": "reason",
+                          "name": "reason",
+                          "optional": true,
+                          "type": "string"
+                        },
+                        {
+                          "control_type": "text",
+                          "label": "id",
+                          "name": "id",
+                          "optional": true,
+                          "type": "string"
+                        },
+                        {
+                          "control_type": "text",
+                          "label": "status",
+                          "name": "status",
+                          "optional": true,
+                          "type": "string"
+                        },
+                        {
+                          "control_type": "text",
+                          "label": "started_at",
+                          "name": "started_at",
+                          "optional": true,
+                          "type": "string"
+                        },
+                        {
+                          "control_type": "text",
+                          "label": "completed_at",
+                          "name": "completed_at",
+                          "optional": true,
+                          "type": "string"
+                        },
+                        {
+                          "control_type": "checkbox",
+                          "label": "is_error",
+                          "name": "is_error",
+                          "optional": true,
+                          "parse_output": "boolean_conversion",
+                          "render_input": "boolean_conversion",
+                          "toggle_field": {
+                            "control_type": "text",
+                            "label": "is_error",
+                            "name": "is_error",
+                            "optional": true,
+                            "toggle_hint": "Use custom value",
+                            "type": "boolean"
+                          },
+                          "toggle_hint": "Select from option list",
+                          "type": "boolean"
+                        },
+                        {
+                          "control_type": "text",
+                          "label": "error",
+                          "name": "error",
+                          "optional": true,
+                          "type": "string"
+                        },
+                        {
+                          "control_type": "text",
+                          "label": "lines_json",
+                          "name": "lines_json",
+                          "optional": true,
+                          "type": "string"
+                        },
+                        {
+                          "control_type": "checkbox",
+                          "label": "lines_truncated",
+                          "name": "lines_truncated",
+                          "optional": true,
+                          "parse_output": "boolean_conversion",
+                          "render_input": "boolean_conversion",
+                          "toggle_field": {
+                            "control_type": "text",
+                            "label": "lines_truncated",
+                            "name": "lines_truncated",
+                            "optional": true,
+                            "toggle_hint": "Use custom value",
+                            "type": "boolean"
+                          },
+                          "toggle_hint": "Select from option list",
+                          "type": "boolean"
+                        }
+                      ],
+                      "type": "object"
+                    }
+                  ],
+                  "extended_output_schema": [
+                    {
+                      "change_on_blur": true,
+                      "control_type": "select",
+                      "extends_schema": true,
+                      "label": "Response",
+                      "name": "http_status_code",
+                      "pick_list": [
+                        "200",
+                        "200"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "label": "Response body",
+                      "name": "response",
+                      "properties": {
+                        "control_type": "text",
+                        "label": "Body",
+                        "name": "body",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      "type": "object"
+                    }
+                  ],
+                  "input": {
+                    "http_status_code": "200",
+                    "response": {
+                      "allowed": "=false",
+                      "reason": "the job could not be retrieved; try again later"
+                    }
+                  },
+                  "keyword": "action",
+                  "name": "return_response",
+                  "number": 9,
+                  "provider": "workato_api_platform",
+                  "toggleCfg": {
+                    "response.allowed": true
+                  },
+                  "uuid": "1daba122-226f-4378-a7b9-98a761343f9d"
+                },
+                "comment": "executor の例外は詳細（エラー本文）を漏らさず固定文言で返す（読み取りなので再試行可。catch には副作用のあるステップを置かない）",
+                "input": {
+                  "max_retry_count": "0",
+                  "retry_interval": "2"
+                },
+                "keyword": "catch",
+                "number": 8,
+                "skip": false,
+                "uuid": "25145e0e-05b7-4d0f-9219-63ebb036c340"
+              }
+            ],
+            "comment": "job_get 実行体の呼び出しを Monitor で囲む（読み取り専用。例外は catch で固定文言を返す。catch には副作用のあるステップを置かない）",
+            "input": {},
+            "keyword": "try",
+            "number": 6,
+            "skip": false,
+            "uuid": "ad52f4e9-b731-4a15-9060-26a68eef539f"
+          },
+          {
+            "as": "if_get_ok",
+            "block": [
+              {
+                "as": "return_response_success",
+                "comment": "許可された場合の結果返却。ジョブ自身のエラー要約は executor の job_error を error に入れる（executor の error は executor の失敗理由専用で、ここ（ok=true の枝）には来ない）。include_data=false の間は lines_json にステップの入出力を含まない。他レシピのジョブ詳細（入出力を含み得る）が通るため mask_data。project_id・トークン・メールアドレスは含めない。結果の environment・workspace は、実際に使った値（Authorize が返した確定済みの値）",
+                "extended_input_schema": [
+                  {
+                    "change_on_blur": true,
+                    "control_type": "select",
+                    "extends_schema": true,
+                    "label": "Response",
+                    "name": "http_status_code",
+                    "pick_list": [
+                      "200",
+                      "200"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "label": "Response body",
+                    "name": "response",
+                    "properties": [
+                      {
+                        "control_type": "checkbox",
+                        "label": "allowed",
+                        "name": "allowed",
+                        "optional": false,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "allowed",
+                          "name": "allowed",
+                          "optional": false,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "label": "reason",
+                        "name": "reason",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "label": "id",
+                        "name": "id",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "label": "status",
+                        "name": "status",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "label": "started_at",
+                        "name": "started_at",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "label": "completed_at",
+                        "name": "completed_at",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "checkbox",
+                        "label": "is_error",
+                        "name": "is_error",
+                        "optional": true,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "is_error",
+                          "name": "is_error",
+                          "optional": true,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "label": "error",
+                        "name": "error",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "label": "lines_json",
+                        "name": "lines_json",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "checkbox",
+                        "label": "lines_truncated",
+                        "name": "lines_truncated",
+                        "optional": true,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "lines_truncated",
+                          "name": "lines_truncated",
+                          "optional": true,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "label": "environment",
+                        "name": "environment",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "label": "workspace",
+                        "name": "workspace",
+                        "optional": true,
+                        "type": "string"
+                      }
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "extended_output_schema": [
+                  {
+                    "change_on_blur": true,
+                    "control_type": "select",
+                    "extends_schema": true,
+                    "label": "Response",
+                    "name": "http_status_code",
+                    "pick_list": [
+                      "200",
+                      "200"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "label": "Response body",
+                    "name": "response",
+                    "properties": {
+                      "control_type": "text",
+                      "label": "Body",
+                      "name": "body",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    "type": "object"
+                  }
+                ],
+                "input": {
+                  "http_status_code": "200",
+                  "response": {
+                    "allowed": "=true",
+                    "completed_at": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_get\",\"path\":[\"result\",\"completed_at\"]}').to_s",
+                    "environment": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_authorize\",\"path\":[\"result\",\"environment\"]}').to_s",
+                    "error": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_get\",\"path\":[\"result\",\"job_error\"]}').to_s",
+                    "id": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_get\",\"path\":[\"result\",\"id\"]}').to_s",
+                    "is_error": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_get\",\"path\":[\"result\",\"is_error\"]}')",
+                    "lines_json": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_get\",\"path\":[\"result\",\"lines_json\"]}').to_s",
+                    "lines_truncated": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_get\",\"path\":[\"result\",\"lines_truncated\"]}')",
+                    "started_at": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_get\",\"path\":[\"result\",\"started_at\"]}').to_s",
+                    "status": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_get\",\"path\":[\"result\",\"status\"]}').to_s",
+                    "workspace": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_authorize\",\"path\":[\"result\",\"workspace\"]}').to_s"
+                  }
+                },
+                "keyword": "action",
+                "mask_data": true,
+                "name": "return_response",
+                "number": 11,
+                "provider": "workato_api_platform",
+                "toggleCfg": {
+                  "response.allowed": true,
+                  "response.is_error": true,
+                  "response.lines_truncated": true
+                },
+                "uuid": "2a6bdee5-832b-47a7-a5c7-18ed2cc4030d"
+              },
+              {
+                "as": "else_get_ng",
+                "block": {
+                  "as": "if_job_not_found",
+                  "block": [
+                    {
+                      "as": "return_response_job_not_found",
+                      "comment": "executor が not_found を明示の true で返した（ゲートを通った後の job_get が、対象のトークンで HTTP 404）: NFJ（job not found for the recipe in target <target>; the operation was not executed）で拒否する（ADR-0017 決定 2）。この時点で Authorize と executor の再確認を通っているので、レシピは見つかっていて、その job_id のジョブが無い。<target> は Authorize が確定した正規形（リクエストの生の値ではない）。allowed=false（データなし）",
+                      "extended_input_schema": [
+                        {
+                          "change_on_blur": true,
+                          "control_type": "select",
+                          "extends_schema": true,
+                          "label": "Response",
+                          "name": "http_status_code",
+                          "pick_list": [
+                            "200",
+                            "200"
+                          ],
+                          "type": "string"
+                        },
+                        {
+                          "label": "Response body",
+                          "name": "response",
+                          "properties": [
+                            {
+                              "control_type": "checkbox",
+                              "label": "allowed",
+                              "name": "allowed",
+                              "optional": false,
+                              "parse_output": "boolean_conversion",
+                              "render_input": "boolean_conversion",
+                              "toggle_field": {
+                                "control_type": "text",
+                                "label": "allowed",
+                                "name": "allowed",
+                                "optional": false,
+                                "toggle_hint": "Use custom value",
+                                "type": "boolean"
+                              },
+                              "toggle_hint": "Select from option list",
+                              "type": "boolean"
+                            },
+                            {
+                              "control_type": "text",
+                              "label": "reason",
+                              "name": "reason",
+                              "optional": true,
+                              "type": "string"
+                            },
+                            {
+                              "control_type": "text",
+                              "label": "id",
+                              "name": "id",
+                              "optional": true,
+                              "type": "string"
+                            },
+                            {
+                              "control_type": "text",
+                              "label": "status",
+                              "name": "status",
+                              "optional": true,
+                              "type": "string"
+                            },
+                            {
+                              "control_type": "text",
+                              "label": "started_at",
+                              "name": "started_at",
+                              "optional": true,
+                              "type": "string"
+                            },
+                            {
+                              "control_type": "text",
+                              "label": "completed_at",
+                              "name": "completed_at",
+                              "optional": true,
+                              "type": "string"
+                            },
+                            {
+                              "control_type": "checkbox",
+                              "label": "is_error",
+                              "name": "is_error",
+                              "optional": true,
+                              "parse_output": "boolean_conversion",
+                              "render_input": "boolean_conversion",
+                              "toggle_field": {
+                                "control_type": "text",
+                                "label": "is_error",
+                                "name": "is_error",
+                                "optional": true,
+                                "toggle_hint": "Use custom value",
+                                "type": "boolean"
+                              },
+                              "toggle_hint": "Select from option list",
+                              "type": "boolean"
+                            },
+                            {
+                              "control_type": "text",
+                              "label": "error",
+                              "name": "error",
+                              "optional": true,
+                              "type": "string"
+                            },
+                            {
+                              "control_type": "text",
+                              "label": "lines_json",
+                              "name": "lines_json",
+                              "optional": true,
+                              "type": "string"
+                            },
+                            {
+                              "control_type": "checkbox",
+                              "label": "lines_truncated",
+                              "name": "lines_truncated",
+                              "optional": true,
+                              "parse_output": "boolean_conversion",
+                              "render_input": "boolean_conversion",
+                              "toggle_field": {
+                                "control_type": "text",
+                                "label": "lines_truncated",
+                                "name": "lines_truncated",
+                                "optional": true,
+                                "toggle_hint": "Use custom value",
+                                "type": "boolean"
+                              },
+                              "toggle_hint": "Select from option list",
+                              "type": "boolean"
+                            }
+                          ],
+                          "type": "object"
+                        }
+                      ],
+                      "extended_output_schema": [
+                        {
+                          "change_on_blur": true,
+                          "control_type": "select",
+                          "extends_schema": true,
+                          "label": "Response",
+                          "name": "http_status_code",
+                          "pick_list": [
+                            "200",
+                            "200"
+                          ],
+                          "type": "string"
+                        },
+                        {
+                          "label": "Response body",
+                          "name": "response",
+                          "properties": {
+                            "control_type": "text",
+                            "label": "Body",
+                            "name": "body",
+                            "optional": true,
+                            "type": "string"
+                          },
+                          "type": "object"
+                        }
+                      ],
+                      "input": {
+                        "http_status_code": "200",
+                        "response": {
+                          "allowed": "=false",
+                          "reason": "job not found for the recipe in target #{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_authorize\",\"path\":[\"result\",\"target\"]}')}; the operation was not executed"
+                        }
+                      },
+                      "keyword": "action",
+                      "name": "return_response",
+                      "number": 14,
+                      "provider": "workato_api_platform",
+                      "toggleCfg": {
+                        "response.allowed": true
+                      },
+                      "uuid": "c2a095bc-e5dd-402c-81cf-edaabacb7e0f"
+                    },
+                    {
+                      "as": "else_get_failed",
+                      "block": {
+                        "as": "return_response_get_failed",
+                        "comment": "executor が ok:true 以外で、not_found が明示の true でない（読み取り直前の所属の再確認で拒否された、取得失敗など。ジョブが対象に見つからなかった場合は上の NFJ）: executor のエラー文は返さず、固定文言（the job could not be retrieved; try again later）を返す（ADR-0017 決定 7。再試行可）。catch がフォールスルーしてもここに倒れる",
+                        "extended_input_schema": [
+                          {
+                            "change_on_blur": true,
+                            "control_type": "select",
+                            "extends_schema": true,
+                            "label": "Response",
+                            "name": "http_status_code",
+                            "pick_list": [
+                              "200",
+                              "200"
+                            ],
+                            "type": "string"
+                          },
+                          {
+                            "label": "Response body",
+                            "name": "response",
+                            "properties": [
+                              {
+                                "control_type": "checkbox",
+                                "label": "allowed",
+                                "name": "allowed",
+                                "optional": false,
+                                "parse_output": "boolean_conversion",
+                                "render_input": "boolean_conversion",
+                                "toggle_field": {
+                                  "control_type": "text",
+                                  "label": "allowed",
+                                  "name": "allowed",
+                                  "optional": false,
+                                  "toggle_hint": "Use custom value",
+                                  "type": "boolean"
+                                },
+                                "toggle_hint": "Select from option list",
+                                "type": "boolean"
+                              },
+                              {
+                                "control_type": "text",
+                                "label": "reason",
+                                "name": "reason",
+                                "optional": true,
+                                "type": "string"
+                              },
+                              {
+                                "control_type": "text",
+                                "label": "id",
+                                "name": "id",
+                                "optional": true,
+                                "type": "string"
+                              },
+                              {
+                                "control_type": "text",
+                                "label": "status",
+                                "name": "status",
+                                "optional": true,
+                                "type": "string"
+                              },
+                              {
+                                "control_type": "text",
+                                "label": "started_at",
+                                "name": "started_at",
+                                "optional": true,
+                                "type": "string"
+                              },
+                              {
+                                "control_type": "text",
+                                "label": "completed_at",
+                                "name": "completed_at",
+                                "optional": true,
+                                "type": "string"
+                              },
+                              {
+                                "control_type": "checkbox",
+                                "label": "is_error",
+                                "name": "is_error",
+                                "optional": true,
+                                "parse_output": "boolean_conversion",
+                                "render_input": "boolean_conversion",
+                                "toggle_field": {
+                                  "control_type": "text",
+                                  "label": "is_error",
+                                  "name": "is_error",
+                                  "optional": true,
+                                  "toggle_hint": "Use custom value",
+                                  "type": "boolean"
+                                },
+                                "toggle_hint": "Select from option list",
+                                "type": "boolean"
+                              },
+                              {
+                                "control_type": "text",
+                                "label": "error",
+                                "name": "error",
+                                "optional": true,
+                                "type": "string"
+                              },
+                              {
+                                "control_type": "text",
+                                "label": "lines_json",
+                                "name": "lines_json",
+                                "optional": true,
+                                "type": "string"
+                              },
+                              {
+                                "control_type": "checkbox",
+                                "label": "lines_truncated",
+                                "name": "lines_truncated",
+                                "optional": true,
+                                "parse_output": "boolean_conversion",
+                                "render_input": "boolean_conversion",
+                                "toggle_field": {
+                                  "control_type": "text",
+                                  "label": "lines_truncated",
+                                  "name": "lines_truncated",
+                                  "optional": true,
+                                  "toggle_hint": "Use custom value",
+                                  "type": "boolean"
+                                },
+                                "toggle_hint": "Select from option list",
+                                "type": "boolean"
+                              }
+                            ],
+                            "type": "object"
+                          }
+                        ],
+                        "extended_output_schema": [
+                          {
+                            "change_on_blur": true,
+                            "control_type": "select",
+                            "extends_schema": true,
+                            "label": "Response",
+                            "name": "http_status_code",
+                            "pick_list": [
+                              "200",
+                              "200"
+                            ],
+                            "type": "string"
+                          },
+                          {
+                            "label": "Response body",
+                            "name": "response",
+                            "properties": {
+                              "control_type": "text",
+                              "label": "Body",
+                              "name": "body",
+                              "optional": true,
+                              "type": "string"
+                            },
+                            "type": "object"
+                          }
+                        ],
+                        "input": {
+                          "http_status_code": "200",
+                          "response": {
+                            "allowed": "=false",
+                            "reason": "the job could not be retrieved; try again later"
+                          }
+                        },
+                        "keyword": "action",
+                        "name": "return_response",
+                        "number": 16,
+                        "provider": "workato_api_platform",
+                        "toggleCfg": {
+                          "response.allowed": true
+                        },
+                        "uuid": "f8c6fa2b-d6d0-4565-9041-31328c5e5813"
+                      },
+                      "extended_input_schema": null,
+                      "extended_output_schema": null,
+                      "input": {},
+                      "keyword": "else",
+                      "number": 15,
+                      "skip": false,
+                      "uuid": "81aa5c0a-c849-4a08-8c61-d0d525df8498"
+                    }
+                  ],
+                  "comment": "executor が not_found を明示の true で返したときだけ NFJ（is_true で判定。ADR-0017 決定 3）。欠落・不正・false（取得失敗など）は else の『the job could not be retrieved; try again later』（再試行可）。catch がフォールスルーしても not_found が空のため else に倒れる",
+                  "extended_input_schema": null,
+                  "extended_output_schema": null,
+                  "input": {
+                    "conditions": {
+                      "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_get\",\"path\":[\"result\",\"not_found\"]}')}",
+                      "operand": "is_true",
+                      "uuid": "f098efdc-97ef-4609-96d9-4dd2edbfb3a4"
+                    },
+                    "operand": "and",
+                    "type": "compound"
+                  },
+                  "keyword": "if",
+                  "number": 13,
+                  "skip": false,
+                  "uuid": "0c917df9-8135-471f-ba3e-f25d11139570"
+                },
+                "extended_input_schema": null,
+                "extended_output_schema": null,
+                "input": {},
+                "keyword": "else",
+                "number": 12,
+                "skip": false,
+                "uuid": "3d490442-6aeb-4859-8dcd-5b5f64917962"
+              }
+            ],
+            "comment": "実行体が ok:true を返した場合のみジョブ詳細を返す",
+            "extended_input_schema": null,
+            "extended_output_schema": null,
+            "input": {
+              "conditions": {
+                "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_get\",\"path\":[\"result\",\"ok\"]}')}",
+                "operand": "is_true",
+                "uuid": "49636b10-92e7-4204-8aa4-c767b231c983"
+              },
+              "operand": "and",
+              "type": "compound"
+            },
+            "keyword": "if",
+            "number": 10,
+            "skip": false,
+            "uuid": "99740fb0-bcdb-49aa-bc97-f6d91c71b7fc"
+          },
+          {
+            "as": "else_authorize_denied",
+            "block": {
+              "as": "return_response_authorize_denied",
+              "comment": "Authorize が拒否（allowed が真でない、または所属が未解決）: Authorize の reason（固定文言）をそのまま返す。以降のステップは実行しない",
+              "extended_input_schema": [
+                {
+                  "change_on_blur": true,
+                  "control_type": "select",
+                  "extends_schema": true,
+                  "label": "Response",
+                  "name": "http_status_code",
+                  "pick_list": [
+                    "200",
+                    "200"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "label": "Response body",
+                  "name": "response",
+                  "properties": [
+                    {
+                      "control_type": "checkbox",
+                      "label": "allowed",
+                      "name": "allowed",
+                      "optional": false,
+                      "parse_output": "boolean_conversion",
+                      "render_input": "boolean_conversion",
+                      "toggle_field": {
+                        "control_type": "text",
+                        "label": "allowed",
+                        "name": "allowed",
+                        "optional": false,
+                        "toggle_hint": "Use custom value",
+                        "type": "boolean"
+                      },
+                      "toggle_hint": "Select from option list",
+                      "type": "boolean"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "reason",
+                      "name": "reason",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "id",
+                      "name": "id",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "status",
+                      "name": "status",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "started_at",
+                      "name": "started_at",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "completed_at",
+                      "name": "completed_at",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "checkbox",
+                      "label": "is_error",
+                      "name": "is_error",
+                      "optional": true,
+                      "parse_output": "boolean_conversion",
+                      "render_input": "boolean_conversion",
+                      "toggle_field": {
+                        "control_type": "text",
+                        "label": "is_error",
+                        "name": "is_error",
+                        "optional": true,
+                        "toggle_hint": "Use custom value",
+                        "type": "boolean"
+                      },
+                      "toggle_hint": "Select from option list",
+                      "type": "boolean"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "error",
+                      "name": "error",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "text",
+                      "label": "lines_json",
+                      "name": "lines_json",
+                      "optional": true,
+                      "type": "string"
+                    },
+                    {
+                      "control_type": "checkbox",
+                      "label": "lines_truncated",
+                      "name": "lines_truncated",
+                      "optional": true,
+                      "parse_output": "boolean_conversion",
+                      "render_input": "boolean_conversion",
+                      "toggle_field": {
+                        "control_type": "text",
+                        "label": "lines_truncated",
+                        "name": "lines_truncated",
+                        "optional": true,
+                        "toggle_hint": "Use custom value",
+                        "type": "boolean"
+                      },
+                      "toggle_hint": "Select from option list",
+                      "type": "boolean"
+                    }
+                  ],
+                  "type": "object"
+                }
+              ],
+              "extended_output_schema": [
+                {
+                  "change_on_blur": true,
+                  "control_type": "select",
+                  "extends_schema": true,
+                  "label": "Response",
+                  "name": "http_status_code",
+                  "pick_list": [
+                    "200",
+                    "200"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "label": "Response body",
+                  "name": "response",
+                  "properties": {
+                    "control_type": "text",
+                    "label": "Body",
+                    "name": "body",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              ],
+              "input": {
+                "http_status_code": "200",
+                "response": {
+                  "allowed": "=false",
+                  "reason": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_authorize\",\"path\":[\"result\",\"reason\"]}').to_s"
+                }
+              },
+              "keyword": "action",
+              "name": "return_response",
+              "number": 18,
+              "provider": "workato_api_platform",
+              "toggleCfg": {
+                "response.allowed": true
+              },
+              "uuid": "4c193538-55c7-4549-84c0-8c251215c001"
+            },
+            "extended_input_schema": null,
+            "extended_output_schema": null,
+            "input": {},
+            "keyword": "else",
+            "number": 17,
+            "skip": false,
+            "uuid": "82247a3f-e2ae-4e5d-ab23-8c4d1d36f0ff"
+          }
+        ],
+        "comment": "Authorize が allowed=true かつ project_id が非空の場合のみ先へ進む（fail closed）。以降のステップはすべてこの true 側にネスト",
+        "extended_input_schema": null,
+        "extended_output_schema": null,
+        "input": {
+          "conditions": [
+            {
+              "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_authorize\",\"path\":[\"result\",\"allowed\"]}')}",
+              "operand": "is_true",
+              "uuid": "2e47f078-e36c-4658-913e-df474ec5998b"
+            },
+            {
+              "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_authorize\",\"path\":[\"result\",\"project_id\"]}')}",
+              "operand": "present",
+              "rhs": "",
+              "uuid": "82d8f134-6f54-4974-9cbc-70fab53e51ab"
+            }
+          ],
+          "operand": "and",
+          "type": "compound"
+        },
+        "keyword": "if",
+        "number": 5,
+        "skip": false,
+        "uuid": "0ee9e20c-564d-4cc1-8899-e06a86755bbe"
+      }
+    ],
+    "comment": "Define the request and response parameters for this API endpoint (GET。クエリパラメータで recipe_id / job_id などを受ける)",
+    "extended_output_schema": [
+      {
+        "label": "Context",
+        "name": "context",
+        "properties": [
+          {
+            "control_type": "text",
+            "label": "Calling IP address",
+            "name": "calling_ip",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "label": "Access profile",
+            "name": "access_profile",
+            "properties": [
+              {
+                "control_type": "integer",
+                "label": "Access profile ID",
+                "name": "id",
+                "optional": true,
+                "parse_output": "integer_conversion",
+                "type": "integer"
+              },
+              {
+                "control_type": "text",
+                "label": "Access profile name",
+                "name": "name",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "label": "Access profile authentication type",
+                "name": "type",
+                "optional": true,
+                "type": "string"
+              }
+            ],
+            "type": "object"
+          },
+          {
+            "label": "API client",
+            "name": "client",
+            "properties": [
+              {
+                "control_type": "text",
+                "label": "API client ID",
+                "name": "id",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "label": "API client name",
+                "name": "name",
+                "optional": true,
+                "type": "string"
+              }
+            ],
+            "type": "object"
+          },
+          {
+            "label": "JWT claims",
+            "name": "jwt_payload",
+            "properties": [
+              {
+                "control_type": "integer",
+                "label": "Issued At",
+                "name": "iat",
+                "optional": true,
+                "parse_output": "date_time_conversion",
+                "render_input": "date_time_conversion",
+                "type": "date_time"
+              },
+              {
+                "control_type": "integer",
+                "label": "Not Before",
+                "name": "nbf",
+                "optional": true,
+                "parse_output": "date_time_conversion",
+                "render_input": "date_time_conversion",
+                "type": "date_time"
+              },
+              {
+                "control_type": "integer",
+                "label": "Expiration Time",
+                "name": "exp",
+                "optional": true,
+                "parse_output": "date_time_conversion",
+                "render_input": "date_time_conversion",
+                "type": "date_time"
+              },
+              {
+                "control_type": "text",
+                "label": "Audience",
+                "name": "aud",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "label": "JWT ID",
+                "name": "jti",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "label": "Issuer",
+                "name": "iss",
+                "optional": true,
+                "type": "string"
+              }
+            ],
+            "type": "object"
+          },
+          {
+            "label": "Token introspection",
+            "name": "introspect",
+            "properties": {
+              "label": "Response Body",
+              "name": "payload",
+              "properties": [
+                {
+                  "control_type": "checkbox",
+                  "label": "Active",
+                  "name": "active",
+                  "optional": true,
+                  "parse_output": "boolean_conversion",
+                  "render_input": "boolean_conversion",
+                  "toggle_field": {
+                    "control_type": "text",
+                    "label": "Active",
+                    "name": "active",
+                    "optional": true,
+                    "toggle_hint": "Use custom value",
+                    "type": "boolean"
+                  },
+                  "toggle_hint": "Select from option list",
+                  "type": "boolean"
+                },
+                {
+                  "control_type": "text",
+                  "label": "Scope",
+                  "name": "scope",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "label": "Client ID",
+                  "name": "client_id",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "label": "Username",
+                  "name": "username",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "label": "Token type",
+                  "name": "token_type",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "label": "Exp",
+                  "name": "exp",
+                  "optional": true,
+                  "type": "string"
+                }
+              ],
+              "type": "object"
+            },
+            "type": "object"
+          },
+          {
+            "label": "Request headers",
+            "name": "headers",
+            "properties": {
+              "control_type": "text",
+              "label": "Authorization",
+              "name": "Authorization",
+              "optional": true,
+              "type": "string"
+            },
+            "type": "object"
+          }
+        ],
+        "type": "object"
+      },
+      {
+        "label": "Request parameters",
+        "name": "request",
+        "properties": [
+          {
+            "control_type": "text",
+            "hint": "ジョブが属する対象レシピのID（正の整数。environment で指定した環境の workspace のレシピ。文字列で指定）",
+            "label": "recipe_id",
+            "name": "recipe_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "control_type": "text",
+            "hint": "取得するジョブのID（例: j-AbnTedoc-ghKcck-CD。Job List の items_json の id）",
+            "label": "job_id",
+            "name": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "control_type": "text",
+            "hint": "ステップの入出力を含めるか（任意。既定は false。true のときだけステップの入出力（個人情報を含み得る）を返す。必要な場合のみ指定）",
+            "label": "include_data",
+            "name": "include_data",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "control_type": "text",
+            "hint": "include_data=true のときの各ステップ入出力の最大文字数（任意。100〜2000、既定500）",
+            "label": "max_chars",
+            "name": "max_chars",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "control_type": "text",
+            "hint": "操作対象の環境（例 dev・prod）。空のときは既定の対象の環境",
+            "label": "environment",
+            "name": "environment",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "control_type": "text",
+            "hint": "操作対象の workspace（例: default）。空のときは既定の対象の workspace。environment と組で、接続に登録された対象のどれかと完全一致する必要がある（一致しないと allowed=false）",
+            "label": "workspace",
+            "name": "workspace",
+            "optional": true,
+            "type": "string"
+          }
+        ],
+        "type": "object"
+      }
+    ],
+    "input": {
+      "request": {
+        "content_type": "json",
+        "headers": "[{\"name\": \"Authorization\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\", \"label\": \"Authorization\", \"hint\": \"システムが自動で設定する認証情報。指定しないこと。\"}]",
+        "path_params": "[]",
+        "schema": "[{\"name\":\"recipe_id\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"recipe_id\",\"hint\":\"ジョブが属する対象レシピのID（正の整数。environment で指定した環境の workspace のレシピ。文字列で指定）\"},{\"name\":\"job_id\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"job_id\",\"hint\":\"取得するジョブのID（例: j-AbnTedoc-ghKcck-CD。Job List の items_json の id）\"},{\"name\":\"include_data\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"include_data\",\"hint\":\"ステップの入出力を含めるか（任意。既定は false。true のときだけステップの入出力（個人情報を含み得る）を返す。必要な場合のみ指定）\"},{\"name\":\"max_chars\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"max_chars\",\"hint\":\"include_data=true のときの各ステップ入出力の最大文字数（任意。100〜2000、既定500）\"},{\"name\":\"environment\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"environment\",\"hint\":\"操作対象の環境（例 dev・prod）。空のときは既定の対象の環境\"},{\"name\":\"workspace\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"workspace\",\"hint\":\"操作対象の workspace（例: default）。空のときは既定の対象の workspace。environment と組で、接続に登録された対象のどれかと完全一致する必要がある（一致しないと allowed=false）\"},{\"name\":\"caller_email\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"Skill 認証ユーザーのメールアドレス\",\"hint\":\"Skill trigger context.user_email から渡された値。会話入力は信頼しない。\"}]"
+      },
+      "response": {
+        "content_type": "json",
+        "headers": "[]",
+        "responses": {
+          "body_schema": "[{\"name\": \"allowed\", \"type\": \"boolean\", \"optional\": false, \"control_type\": \"checkbox\"}, {\"name\": \"reason\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\"}, {\"name\": \"id\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\"}, {\"name\": \"status\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\"}, {\"name\": \"started_at\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\"}, {\"name\": \"completed_at\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\"}, {\"name\": \"is_error\", \"type\": \"boolean\", \"optional\": true, \"control_type\": \"checkbox\"}, {\"name\": \"error\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\"}, {\"name\": \"lines_json\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\"}, {\"name\": \"lines_truncated\", \"type\": \"boolean\", \"optional\": true, \"control_type\": \"checkbox\"}, {\"name\": \"environment\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\"}, {\"name\": \"workspace\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\"}]",
+          "http_status_code": "200",
+          "name": "200"
+        }
+      }
+    },
+    "keyword": "trigger",
+    "mask_data": true,
+    "name": "receive_request",
+    "number": 0,
+    "provider": "workato_api_platform",
+    "toggleCfg": {
+      "response.responses.0.http_status_code": true
+    },
+    "uuid": "03b965cd-8625-46e1-9c43-a927711ce39f"
+  },
+  "concurrency": 1,
+  "config": [
+    {
+      "account_id": null,
+      "keyword": "application",
+      "provider": "workato_api_platform",
+      "skip_validation": false
+    },
+    {
+      "account_id": null,
+      "keyword": "application",
+      "provider": "workato_recipe_function",
+      "skip_validation": false
+    }
+  ],
+  "description": "environment で指定した環境（空は既定の対象の環境）の workspace の指定レシピのジョブ詳細（ステップごとの状態・エラー）を返す。読み取り専用。environment で操作対象の環境（例 dev・prod）を指定する（空は既定の対象の環境）。できる範囲は、対象ごとのトークンの Workato 権限で決まる。認可は呼び出し元本人の、対象環境での権限。呼び出し元本人の Workato 権限（そのレシピが属するプロジェクトでのジョブ履歴閲覧権限）が確認できた場合のみ結果を返す。拒否は allowed=false で返し、reason は次の固定文言のどれか（ADR-0017）。`caller verification failed`（呼び出し元の検証に失敗した）、`recipe not found in target :; the operation was not executed`（ゲートウェイの引き方で、その対象にこの recipe_id のレシピが見つからなかった。全体での不存在や、権限が関係しないことは約束しない。何も実行していない）、`permission denied in target :; the operation was not executed`（権限がない。レシピの存在は保証しない）、`permission check failed; the operation was not executed`（権限の確認またはレシピの解決を完了できなかった。何も実行していない）。ゲートを通った後に、そのジョブが対象に見つからなかった場合は `job not found for the recipe in target :; the operation was not executed`（レシピは見つかり、ジョブ履歴を見る権限もあるが、その job_id のジョブが無い）、それ以外の取得の失敗は `the job could not be retrieved; try again later`（再試行できる）を返す。executor のエラー文は返さない。environment・workspace が、接続に登録された対象（workspace × environment）のどれとも一致しない場合も allowed=false を返す（unsupported environment。実行されていない）。引数は recipe_id（必須。正の整数を文字列で指定）、job_id（必須。例: j-AbnTedoc-ghKcck-CD。Job List の items_json の id）、include_data（任意。既定は false で、この間はステップの入出力を一切返さない。true を指定したときだけステップの入出力（個人情報を含み得る）を返すため、必要な場合のみ指定すること）、max_chars（任意。100〜2000、既定500。include_data=true のときの各ステップ入出力の最大文字数。文字列で指定）、environment（任意。操作対象の環境。空は既定の対象の環境）、workspace（任意。対象の workspace。例 default。空は既定の対象の workspace）。結果は allowed / reason / id / status / started_at / completed_at / is_error / error / lines_json / lines_truncated / environment・workspace（許可された場合のみ。実際に使った値）（トップレベルには project_id・トークン・メールアドレスは含まない）。lines_json は JSON 配列の文字列。reason は呼び出しの失敗理由、error はジョブ自体のエラー要約。",
+  "name": "Workato Developer API Gateway | Endpoint | Job Get",
+  "private": true,
+  "version": 1
+}

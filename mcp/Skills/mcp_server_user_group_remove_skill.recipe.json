@@ -1,0 +1,622 @@
+{
+  "code": {
+    "as": "skill_0b672bf4",
+    "block": [
+      {
+        "as": "try_remove_mcp_user_groups",
+        "block": [
+          {
+            "as": "remove_mcp_user_groups",
+            "comment": "hq-admin の API（POST api/mcp-server-user-group-remove。**状態変更**）を、接続ユーザー本人の Okta トークンで呼ぶ（VUA。トークンはコネクタが付与し、ジョブの入出力には出ない）。権限の判定・サーバーの確認・検証はエンドポイント側（Authorize と executor）が行い、ここでは応答をそのまま受け取る。コネクタは、どんな失敗でも POST を再送しない（401 のときだけ、トークン更新後に 1 回再送。API Platform が処理前に拒否したため）。マスク（mask_data）不要の理由: この操作は秘密（トークン・資格情報・個人情報）を運ばない。入力は workspace・environment・handle・グループ ID だけ、出力は allowed / reason / outcome / verified / idp_user_group_ids_after / workspace / environment だけ（mcp_url は返らない）。（本人の特定は、この入力ではなく VUA の接続の Okta トークンで行い、トークンはコネクタが付与するのでジョブの入出力には出ない）。",
+            "extended_input_schema": [
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "対象の MCP サーバーの handle（必須。英数字・_・-、64 文字まで。target_workspace・target_environment で指定した対象のサーバー）。",
+                "label": "MCP サーバーの handle",
+                "name": "handle",
+                "optional": false,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "削除するIdP ユーザーグループの ID（必須。カンマ区切りの文字列。1〜10 件。各 ID は英数字・_・-、64 文字まで。ID は list_mcp_user_groups で確かめる）。",
+                "label": "IdP ユーザーグループの ID",
+                "name": "idp_user_group_ids",
+                "optional": false,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "操作対象（MCP サーバーがある対象）の環境（例: dev）。操作対象の workspace と組で指定します（指定できる組は list_workspaces で確かめられます）。空のとき、ゲートウェイは既定の対象で補わず拒否します。接続の「環境」（どのゲートウェイ・Okta を使うか）とは別の、操作対象の環境です。",
+                "label": "操作対象の環境",
+                "name": "target_environment",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "操作対象（MCP サーバーがある対象）の workspace（list_workspaces で返る workspace のラベル）。操作対象の環境と組で、指定できる対象のどれかに完全一致する必要があります。空のとき、ゲートウェイは既定の対象で補わず拒否します。接続の「環境」とは別です。",
+                "label": "操作対象の workspace",
+                "name": "target_workspace",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "name": "caller_email",
+                "type": "string",
+                "optional": false,
+                "control_type": "text",
+                "label": "認証済みユーザーのメールアドレス",
+                "hint": "Skill の Start workflow trigger の context.user_email をマッピングする内部項目。会話入力や任意のユーザー入力から設定しない。"
+              }
+            ],
+            "extended_output_schema": [
+              {
+                "control_type": "checkbox",
+                "extends_schema": false,
+                "label": "Allowed",
+                "name": "allowed",
+                "optional": false,
+                "parse_output": "boolean_conversion",
+                "type": "boolean"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Reason",
+                "name": "reason",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Outcome",
+                "name": "outcome",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "checkbox",
+                "extends_schema": false,
+                "label": "Verified",
+                "name": "verified",
+                "optional": true,
+                "parse_output": "boolean_conversion",
+                "type": "boolean"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "IdP user group IDs after",
+                "name": "idp_user_group_ids_after",
+                "of": "string",
+                "optional": true,
+                "type": "array"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Environment",
+                "name": "environment",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Workspace",
+                "name": "workspace",
+                "optional": true,
+                "type": "string"
+              }
+            ],
+            "input": {
+              "handle": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_0b672bf4\",\"path\":[\"parameters\",\"handle\"]}')}",
+              "idp_user_group_ids": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_0b672bf4\",\"path\":[\"parameters\",\"idp_user_group_ids\"]}')}",
+              "target_environment": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_0b672bf4\",\"path\":[\"parameters\",\"environment\"]}')}",
+              "target_workspace": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_0b672bf4\",\"path\":[\"parameters\",\"workspace\"]}')}",
+              "caller_email": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_0b672bf4\",\"path\":[\"context\",\"user_email\"]}')}"
+            },
+            "keyword": "action",
+            "name": "remove_mcp_user_groups",
+            "number": 2,
+            "provider": "workato_developer_api_gateway_skill__connector_2100034583_1796041788",
+            "skip": false,
+            "uuid": "130ca538-a929-4c2b-9eb6-a5cceb4708d5",
+            "visible_config_fields": [
+              "handle",
+              "idp_user_group_ids",
+              "target_environment",
+              "target_workspace",
+              "caller_email"
+            ]
+          },
+          {
+            "as": "return_result_remove",
+            "comment": "成功（HTTP 2xx）: エンドポイントの応答の項目をそのまま返す。allowed は定数ではなくアクションの出力 pill を渡す。verified・idp_user_group_ids_after は、空（null）があり得るので、`#{}`（文字列化）ではなく式（=_dp 関数の呼び出し）でネイティブな型（boolean・文字列の配列）のまま渡す（hq-admin のエンドポイントの return_response と同じ形。配列の項目を、この経路で通した実機の動作は未確認）。allowed=true でも outcome が applied か no_change でなければ、変更されていない（not_executed）か結果不明（unknown。自動で再試行しない）。マスク（mask_data）不要の理由: この操作は秘密（トークン・資格情報・個人情報）を運ばない。アクションのステップと同じ。（本人の特定は、この入力ではなく VUA の接続の Okta トークンで行い、トークンはコネクタが付与するのでジョブの入出力には出ない）。",
+            "extended_input_schema": [
+              {
+                "extends_schema": false,
+                "label": "Result",
+                "name": "result",
+                "properties": [
+                  {
+                    "control_type": "checkbox",
+                    "extends_schema": false,
+                    "label": "Allowed",
+                    "name": "allowed",
+                    "optional": false,
+                    "parse_output": "boolean_conversion",
+                    "render_input": "boolean_conversion",
+                    "toggle_field": {
+                      "control_type": "text",
+                      "label": "Allowed",
+                      "name": "allowed",
+                      "optional": false,
+                      "toggle_hint": "Use custom value",
+                      "type": "boolean"
+                    },
+                    "toggle_hint": "Select from option list",
+                    "type": "boolean"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Reason",
+                    "name": "reason",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Outcome",
+                    "name": "outcome",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "checkbox",
+                    "extends_schema": false,
+                    "label": "Verified",
+                    "name": "verified",
+                    "optional": true,
+                    "parse_output": "boolean_conversion",
+                    "render_input": "boolean_conversion",
+                    "toggle_field": {
+                      "control_type": "text",
+                      "label": "Verified",
+                      "name": "verified",
+                      "optional": true,
+                      "toggle_hint": "Use custom value",
+                      "type": "boolean"
+                    },
+                    "toggle_hint": "Select from option list",
+                    "type": "boolean"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "IdP user group IDs after",
+                    "name": "idp_user_group_ids_after",
+                    "of": "string",
+                    "optional": true,
+                    "type": "array"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Environment",
+                    "name": "environment",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Workspace",
+                    "name": "workspace",
+                    "optional": true,
+                    "type": "string"
+                  }
+                ],
+                "type": "object"
+              }
+            ],
+            "extended_output_schema": [
+              {
+                "extends_schema": false,
+                "label": "Result",
+                "name": "result",
+                "properties": [
+                  {
+                    "control_type": "checkbox",
+                    "extends_schema": false,
+                    "label": "Allowed",
+                    "name": "allowed",
+                    "optional": false,
+                    "parse_output": "boolean_conversion",
+                    "render_input": "boolean_conversion",
+                    "toggle_field": {
+                      "control_type": "text",
+                      "label": "Allowed",
+                      "name": "allowed",
+                      "optional": false,
+                      "toggle_hint": "Use custom value",
+                      "type": "boolean"
+                    },
+                    "toggle_hint": "Select from option list",
+                    "type": "boolean"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Reason",
+                    "name": "reason",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Outcome",
+                    "name": "outcome",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "checkbox",
+                    "extends_schema": false,
+                    "label": "Verified",
+                    "name": "verified",
+                    "optional": true,
+                    "parse_output": "boolean_conversion",
+                    "render_input": "boolean_conversion",
+                    "toggle_field": {
+                      "control_type": "text",
+                      "label": "Verified",
+                      "name": "verified",
+                      "optional": true,
+                      "toggle_hint": "Use custom value",
+                      "type": "boolean"
+                    },
+                    "toggle_hint": "Select from option list",
+                    "type": "boolean"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "IdP user group IDs after",
+                    "name": "idp_user_group_ids_after",
+                    "of": "string",
+                    "optional": true,
+                    "type": "array"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Environment",
+                    "name": "environment",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Workspace",
+                    "name": "workspace",
+                    "optional": true,
+                    "type": "string"
+                  }
+                ],
+                "type": "object"
+              }
+            ],
+            "input": {
+              "result": {
+                "allowed": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"remove_mcp_user_groups\",\"path\":[\"allowed\"]}')}",
+                "environment": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"remove_mcp_user_groups\",\"path\":[\"environment\"]}')}",
+                "idp_user_group_ids_after": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"remove_mcp_user_groups\",\"path\":[\"idp_user_group_ids_after\"]}')",
+                "outcome": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"remove_mcp_user_groups\",\"path\":[\"outcome\"]}')}",
+                "reason": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"remove_mcp_user_groups\",\"path\":[\"reason\"]}')}",
+                "verified": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"remove_mcp_user_groups\",\"path\":[\"verified\"]}')",
+                "workspace": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"remove_mcp_user_groups\",\"path\":[\"workspace\"]}')}"
+              }
+            },
+            "keyword": "action",
+            "name": "workflow_return_result",
+            "number": 3,
+            "provider": "workato_skill",
+            "skip": false,
+            "toggleCfg": {
+              "result.allowed": true,
+              "result.verified": true
+            },
+            "uuid": "30b45bfc-d728-4449-97dc-6cff27819e8b",
+            "visible_config_fields": [
+              "result",
+              "result.allowed",
+              "result.reason",
+              "result.outcome",
+              "result.verified",
+              "result.idp_user_group_ids_after",
+              "result.environment",
+              "result.workspace"
+            ]
+          },
+          {
+            "as": "catch_remove_mcp_user_groups",
+            "block": [
+              {
+                "as": "return_result_failed",
+                "comment": "失敗: allowed=false＋outcome=unknown＋verified=false＋結果不明の注意文。更新系なので、読み取り系の「try again later」（再試行は安全）とは違い、要求が処理されたかどうかが分からない（応答を失った場合を含む）ものとして、自動で再試行せず、先に MCP Server Get で現在のグループを確認するよう伝える。エラーメッセージ（トークン・内部の理由・応答本文を含み得る）の pill は参照しない。認可の期限切れ（401）・通信失敗・タイムアウト・非 2xx のどれでも同じ固定文言。",
+                "extended_input_schema": [
+                  {
+                    "extends_schema": false,
+                    "label": "Result",
+                    "name": "result",
+                    "properties": [
+                      {
+                        "control_type": "checkbox",
+                        "extends_schema": false,
+                        "label": "Allowed",
+                        "name": "allowed",
+                        "optional": false,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "Allowed",
+                          "name": "allowed",
+                          "optional": false,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Reason",
+                        "name": "reason",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Outcome",
+                        "name": "outcome",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "checkbox",
+                        "extends_schema": false,
+                        "label": "Verified",
+                        "name": "verified",
+                        "optional": true,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "Verified",
+                          "name": "verified",
+                          "optional": true,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "IdP user group IDs after",
+                        "name": "idp_user_group_ids_after",
+                        "of": "string",
+                        "optional": true,
+                        "type": "array"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Environment",
+                        "name": "environment",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Workspace",
+                        "name": "workspace",
+                        "optional": true,
+                        "type": "string"
+                      }
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "extended_output_schema": [
+                  {
+                    "extends_schema": false,
+                    "label": "Result",
+                    "name": "result",
+                    "properties": [
+                      {
+                        "control_type": "checkbox",
+                        "extends_schema": false,
+                        "label": "Allowed",
+                        "name": "allowed",
+                        "optional": false,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "Allowed",
+                          "name": "allowed",
+                          "optional": false,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Reason",
+                        "name": "reason",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Outcome",
+                        "name": "outcome",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "checkbox",
+                        "extends_schema": false,
+                        "label": "Verified",
+                        "name": "verified",
+                        "optional": true,
+                        "parse_output": "boolean_conversion",
+                        "render_input": "boolean_conversion",
+                        "toggle_field": {
+                          "control_type": "text",
+                          "label": "Verified",
+                          "name": "verified",
+                          "optional": true,
+                          "toggle_hint": "Use custom value",
+                          "type": "boolean"
+                        },
+                        "toggle_hint": "Select from option list",
+                        "type": "boolean"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "IdP user group IDs after",
+                        "name": "idp_user_group_ids_after",
+                        "of": "string",
+                        "optional": true,
+                        "type": "array"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Environment",
+                        "name": "environment",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Workspace",
+                        "name": "workspace",
+                        "optional": true,
+                        "type": "string"
+                      }
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "input": {
+                  "result": {
+                    "allowed": "false",
+                    "outcome": "unknown",
+                    "reason": "the outcome is unknown; do NOT retry automatically; check the current state first (read the MCP server with MCP Server Get and look at idp_user_group_ids)",
+                    "verified": "false"
+                  }
+                },
+                "keyword": "action",
+                "name": "workflow_return_result",
+                "number": 5,
+                "provider": "workato_skill",
+                "skip": false,
+                "toggleCfg": {
+                  "result.allowed": true,
+                  "result.verified": true
+                },
+                "uuid": "ac08ad04-2cf9-4459-8b1b-db39233f9a5d",
+                "visible_config_fields": [
+                  "result",
+                  "result.allowed",
+                  "result.reason",
+                  "result.outcome",
+                  "result.verified"
+                ]
+              }
+            ],
+            "comment": "コネクタの固定エラー（401＝認可が必要／期限切れ、その他の非 2xx、タイムアウトなど）と、try の中のどの失敗も、ここで受ける。再試行しない（max_retry_count=0。再送しない方針）。副作用のあるステップは置かない。",
+            "input": {
+              "max_retry_count": "0",
+              "retry_interval": "2"
+            },
+            "keyword": "catch",
+            "number": 4,
+            "skip": false,
+            "uuid": "0e71b82a-d92a-49d4-9e44-c912db45dbed"
+          }
+        ],
+        "comment": "コネクタ呼び出しとその結果の返却を、エラー監視で囲む（トップレベルはこの try 1 つだけ）。例外（return_result の失敗を含む）は catch で、結果不明の注意文にする。",
+        "input": {},
+        "keyword": "try",
+        "number": 1,
+        "skip": false,
+        "uuid": "e512e453-31cb-4088-90f5-084b0c8f0459"
+      }
+    ],
+    "comment": "MCP ツールの入力（操作対象の workspace・environment と、MCP サーバーの handle、削除する IdP ユーザーグループの ID）。マスク（mask_data）不要の理由: この操作は秘密（トークン・資格情報・個人情報）を運ばない。入力は handle とグループ ID だけ。（本人の特定は、この入力ではなく VUA の接続の Okta トークンで行い、トークンはコネクタが付与するのでジョブの入出力には出ない）。",
+    "input": {
+      "requires_user_confirmation": "true",
+      "description": "MCP ツール（Workato Ops MCP v2）: 指定した MCP サーバー（handle。workspace と environment で指定した操作対象にあるサーバー）のエンドユーザーのグループ（IdP ユーザーグループ）を削除する（**状態変更**。誰がその MCP サーバーを使えるかが変わる。**呼ぶたびに**、ユーザーの明示的な確認を取ってから実行する。前の確認を流用しない。対象が prod のときは毎回）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（POST api/mcp-server-user-group-remove）を呼ぶ薄いラッパー。権限の判定（そのサーバーが属するプロジェクトでのエンドユーザーのアクセスの管理。権限キーは設計上 apim_mcp_url.manage_access で、実機は未確認）、サーバーの確認（auth_type が workato_idp のものだけ）、ID の検査、差分の計算、書き込み後の再読み取りによる検証は、エンドポイント側と、その先の executor で行い、このレシピは応答をそのまま返す。許可されたあとの結果は outcome で運ぶ（allowed=true はゲートを通ったという意味で、成功を意味しない）: applied = 変更して、再読み取りで確認した（verified=true）、no_change = 変更の必要が無く、何も送らなかった（verified=true。割り当てに無い ID の削除）、not_executed = 何も変更していない（reason に理由。例: auth_type が workato_idp でない、ID の形・件数が不正、サーバーを読めない、上流が拒否した）、unknown = 結果が確認できない（変更された可能性がある）。全グループの削除は拒否される（reason = removing all user groups is not allowed; use the Workato screen。Workato の画面で行う）。この MCP サーバー（Workato Ops）自身には、Remove を一度も呼ばない（外すと誰も呼べなくなり、復旧は画面だけ）。同じサーバーに、2 つの Remove を同時に実行しない（排他できず、全グループが外れるおそれがある）。結果不明の扱い: outcome が unknown、verified=false、または reason に「結果不明」「outcome may be UNKNOWN」「the outcome is unknown」「outcome UNKNOWN」とあるときは、自動で再試行せず、先に MCP Server Get で idp_user_group_ids を読み、ユーザーに伝える（このレシピとコネクタは、どんな失敗でも再送しない）。コネクタのエラー（認可の期限切れ・通信失敗・タイムアウトなど）は、読み取り系の「try again later」ではなく、結果不明の注意文（allowed=false、outcome=unknown、verified=false、reason=`the outcome is unknown; do NOT retry automatically; check the current state first (read the MCP server with MCP Server Get and look at idp_user_group_ids)`）で返す。実行後は、MCP Server Get（project_id は MCP Server List の結果の各要素にある）で idp_user_group_ids を読み直して報告する（verified の二重確認）。引数は workspace（必須。List Workspaces ツールで確かめる。推測で埋めない。MCP の接続の環境とは無関係）、environment（必須。workspace と組で指定する）、handle（必須。MCP Server List ツールで確かめる）、idp_user_group_ids（必須。削除する ID をカンマ区切りの 1 つの文字列で。1 回に 1〜10 件。各 ID は英数字・_・-、64 文字まで。MCP Server User Group List ツールで確かめる。推測で埋めない）。結果は allowed / reason / outcome / verified / idp_user_group_ids_after（適用後のグループ ID の配列。最大 50）/ workspace / environment（workspace・environment は、ゲートウェイの権限確認が許可し、応答を受け取れたときに返る。権限確認での拒否と、応答を受け取れなかったとき〔コネクタの失敗〕は空）。mcp_url（トークンを含む URL）・トークン・サーバーの名前や説明・project_id は返さない。allowed=false は、権限なし・サーバーが見つからない（reason が mcp_server not found in target で始まる。handle か対象の指定の誤りの合図で、権限の問題ではない）・確認の失敗などで、そのままユーザーに伝える。マスク（mask_data）不要の理由: この操作は秘密（トークン・資格情報・個人情報）を運ばない。入力は workspace・environment・handle・グループ ID だけ（グループ ID は秘密ではない）、出力は allowed / reason / outcome / verified / idp_user_group_ids_after / workspace / environment だけ。（本人の特定は、この入力ではなく VUA の接続の Okta トークンで行い、トークンはコネクタが付与するのでジョブの入出力には出ない）。",
+      "parameters_schema_json": "[{\"name\":\"handle\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"MCP server handle\",\"hint\":\"Required. The handle of the target MCP server (letters, digits, underscore and hyphen only, up to 64 characters), in the workspace and environment given by workspace and environment. Take it from the MCP Server List tool. 対象の MCP サーバーの handle（必須。英数字・_・-、64 文字まで。workspace と environment で指定した対象のサーバー。MCP Server List ツールで確かめる）\"},{\"name\":\"idp_user_group_ids\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"IdP user group IDs\",\"hint\":\"Required. The IDs of the IdP user groups to REMOVE, as ONE comma-separated string: 1 to 10 IDs per call, each made of letters, digits, underscore and hyphen only, up to 64 characters. Take the IDs (and the names to show the user) from the MCP Server User Group List tool; never guess them. 削除する IdP ユーザーグループの ID（必須。カンマ区切りの 1 つの文字列。1 回に 1〜10 件。各 ID は英数字・_・-、64 文字まで。ID と名前は MCP Server User Group List ツールで確かめる。推測で埋めない）\"},{\"name\":\"environment\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"操作対象の環境\",\"hint\":\"Required. Always specify the environment of the target explicitly (never omit it, never guess it). It is the environment, in the workspace given by workspace, that contains the target MCP server (for example dev or prod); workspace and environment are a pair, so take both from the same item of the List Workspaces result. It is unrelated to the environment of the MCP connection (which gateway is used). 操作対象の環境を必ず明示する（省略しない・推測で埋めない）。workspace で指定した workspace の中で、対象の MCP サーバーがある環境（例: dev・prod）。workspace と組で指定し、組は List Workspaces の結果の同じ項目から取る。MCP の接続の環境（どのゲートウェイを使うか）とは無関係\"},{\"name\":\"workspace\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"操作対象の workspace\",\"hint\":\"Required. Always specify the name of the target Workato workspace explicitly (never omit it, never guess it). Confirm the value with the List Workspaces tool, which returns the workspace and environment pairs that can be specified; use it together with environment. It is the workspace that contains the target MCP server, unrelated to the environment of the MCP connection (which gateway is used). 操作対象の workspace の名前を必ず明示する（省略しない・推測で埋めない）。値は List Workspaces ツール（指定できる workspace と environment の組を返す）で確かめ、environment と組で指定する。対象の MCP サーバーがある workspace で、MCP の接続の環境（どのゲートウェイを使うか）とは無関係\"}]",
+      "result_schema_json": "[{\"name\":\"allowed\",\"type\":\"boolean\",\"optional\":false,\"control_type\":\"checkbox\"},{\"name\":\"reason\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"outcome\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"verified\",\"type\":\"boolean\",\"optional\":true,\"control_type\":\"checkbox\"},{\"name\":\"idp_user_group_ids_after\",\"type\":\"array\",\"of\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"environment\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"workspace\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"}]"
+    },
+    "keyword": "trigger",
+    "name": "start_workflow",
+    "number": 0,
+    "provider": "workato_skill",
+    "skip": false,
+    "uuid": "84dd098a-1488-4981-bdb4-c5674765f532",
+    "unfinished": false
+  },
+  "concurrency": 1,
+  "config": [
+    {
+      "account_id": {
+        "custom": true,
+        "folder": "Connections",
+        "name": "MCP Workato Ops | Workato Ops (Skill)",
+        "zip_name": "Connections/mcp_workato_ops_workato_ops_skill.connection.json"
+      },
+      "keyword": "application",
+      "personalization": true,
+      "provider": "workato_developer_api_gateway_skill__connector_2100034583_1796041788",
+      "skip_validation": false
+    },
+    {
+      "account_id": null,
+      "keyword": "application",
+      "provider": "workato_skill",
+      "skip_validation": false
+    }
+  ],
+  "description": "MCP ツール（Workato Ops MCP v2）: 指定した MCP サーバー（handle。workspace と environment で指定した操作対象にあるサーバー）のエンドユーザーのグループ（IdP ユーザーグループ）を削除する（**状態変更**。誰がその MCP サーバーを使えるかが変わる。**呼ぶたびに**、ユーザーの明示的な確認を取ってから実行する。前の確認を流用しない。対象が prod のときは毎回）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（POST api/mcp-server-user-group-remove）を呼ぶ薄いラッパー。権限の判定（そのサーバーが属するプロジェクトでのエンドユーザーのアクセスの管理。権限キーは設計上 apim_mcp_url.manage_access で、実機は未確認）、サーバーの確認（auth_type が workato_idp のものだけ）、ID の検査、差分の計算、書き込み後の再読み取りによる検証は、エンドポイント側と、その先の executor で行い、このレシピは応答をそのまま返す。許可されたあとの結果は outcome で運ぶ（allowed=true はゲートを通ったという意味で、成功を意味しない）: applied = 変更して、再読み取りで確認した（verified=true）、no_change = 変更の必要が無く、何も送らなかった（verified=true。割り当てに無い ID の削除）、not_executed = 何も変更していない（reason に理由。例: auth_type が workato_idp でない、ID の形・件数が不正、サーバーを読めない、上流が拒否した）、unknown = 結果が確認できない（変更された可能性がある）。全グループの削除は拒否される（reason = removing all user groups is not allowed; use the Workato screen。Workato の画面で行う）。この MCP サーバー（Workato Ops）自身には、Remove を一度も呼ばない（外すと誰も呼べなくなり、復旧は画面だけ）。同じサーバーに、2 つの Remove を同時に実行しない（排他できず、全グループが外れるおそれがある）。結果不明の扱い: outcome が unknown、verified=false、または reason に「結果不明」「outcome may be UNKNOWN」「the outcome is unknown」「outcome UNKNOWN」とあるときは、自動で再試行せず、先に MCP Server Get で idp_user_group_ids を読み、ユーザーに伝える（このレシピとコネクタは、どんな失敗でも再送しない）。コネクタのエラー（認可の期限切れ・通信失敗・タイムアウトなど）は、読み取り系の「try again later」ではなく、結果不明の注意文（allowed=false、outcome=unknown、verified=false、reason=`the outcome is unknown; do NOT retry automatically; check the current state first (read the MCP server with MCP Server Get and look at idp_user_group_ids)`）で返す。実行後は、MCP Server Get（project_id は MCP Server List の結果の各要素にある）で idp_user_group_ids を読み直して報告する（verified の二重確認）。引数は workspace（必須。List Workspaces ツールで確かめる。推測で埋めない。MCP の接続の環境とは無関係）、environment（必須。workspace と組で指定する）、handle（必須。MCP Server List ツールで確かめる）、idp_user_group_ids（必須。削除する ID をカンマ区切りの 1 つの文字列で。1 回に 1〜10 件。各 ID は英数字・_・-、64 文字まで。MCP Server User Group List ツールで確かめる。推測で埋めない）。結果は allowed / reason / outcome / verified / idp_user_group_ids_after（適用後のグループ ID の配列。最大 50）/ workspace / environment（workspace・environment は、ゲートウェイの権限確認が許可し、応答を受け取れたときに返る。権限確認での拒否と、応答を受け取れなかったとき〔コネクタの失敗〕は空）。mcp_url（トークンを含む URL）・トークン・サーバーの名前や説明・project_id は返さない。allowed=false は、権限なし・サーバーが見つからない（reason が mcp_server not found in target で始まる。handle か対象の指定の誤りの合図で、権限の問題ではない）・確認の失敗などで、そのままユーザーに伝える。マスク（mask_data）不要の理由: この操作は秘密（トークン・資格情報・個人情報）を運ばない。入力は workspace・environment・handle・グループ ID だけ（グループ ID は秘密ではない）、出力は allowed / reason / outcome / verified / idp_user_group_ids_after / workspace / environment だけ。（本人の特定は、この入力ではなく VUA の接続の Okta トークンで行い、トークンはコネクタが付与するのでジョブの入出力には出ない）。 Skill 版: 認証済みユーザーは Start workflow の context.user_email を使用し、会話入力のメールアドレスは使用しない。",
+  "name": "MCP Server User Group Remove (Skill)",
+  "private": true,
+  "version": 2
+}

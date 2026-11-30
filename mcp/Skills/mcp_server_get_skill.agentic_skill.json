@@ -1,0 +1,14 @@
+{
+  "name": "MCP Server Get (Skill)",
+  "references": {
+    "recipe_id": {
+      "id": {
+        "folder": "Skills",
+        "name": "MCP Server Get (Skill)",
+        "zip_name": "Skills/mcp_server_get_skill.recipe.json"
+      },
+      "type": "recipe"
+    }
+  },
+  "trigger_description": "MCP ツール（Workato Ops MCP v2）: 指定したプロジェクト（project_id。workspace と environment で指定した操作対象のワークスペース）の MCP サーバー 1 件（handle で指定）の情報を返す。返す項目は handle・name・description・auth_type・asset_type・folder_id・project_id・idp_user_group_ids・tools（name・description・vua_required）。操作対象は、必須の workspace と environment の組で指定する（指定できる組は List Workspaces ツールで確かめる。推測で埋めない）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（GET api/resource-list。kind は mcp_server に固定）を呼ぶ薄いラッパー。権限の判定（そのプロジェクトの閲覧権限）と、返す項目の絞り込み（許可リスト）はエンドポイント側で行い、このレシピは応答をそのまま返す（権限がない場合・プロジェクトが存在しない場合・取得に失敗した場合は allowed=false で、reason に固定文言が入る）。コネクタのエラー（認可の期限切れ・通信失敗など）は、固定文言（allowed=false）で返す。引数は workspace（必須）、environment（必須。dev または prod。MCP の接続の環境とは無関係）、project_id（必須。正の整数を文字列で指定。Project List ツールで確かめる）、handle（必須。MCP サーバーの handle。MCP Server List ツールで確かめる。コネクタには id として渡す）。他のプロジェクトのサーバーは、見つからない扱い（allowed=false で reason が the resources could not be read; try again later）になる。結果は allowed / reason / workspace / environment / kind / count / truncated / items_json（JSON 配列の文字列。要素は 1 件。handle・name・description（先頭 300 文字まで）・auth_type・asset_type・folder_id・project_id・idp_user_group_ids・tools（各 name・description〔先頭 200 文字まで〕・vua_required））。読み取り専用。mcp_url（トークンを含む URL）・トークン・ポリシーの IP リスト・コード・webhook の URL・接続の資格情報・自由文のエラーは返さない。マスク（mask_data）: MCP サーバーの情報を運ぶため、コネクタ呼び出しと成功時の return_result に付ける。"
+}

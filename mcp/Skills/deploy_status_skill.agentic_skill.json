@@ -1,0 +1,14 @@
+{
+  "name": "Deploy Status (Skill)",
+  "references": {
+    "recipe_id": {
+      "id": {
+        "folder": "Skills",
+        "name": "Deploy Status (Skill)",
+        "zip_name": "Skills/deploy_status_skill.recipe.json"
+      },
+      "type": "recipe"
+    }
+  },
+  "trigger_description": "MCP ツール（Workato Ops MCP v2）: 指定したデプロイ（デプロイ ID。workspace と environment で指定した起点の対象から実行されたデプロイ）の状態（pending / success / failed など）を返す。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（GET api/deploy-status）を呼ぶ薄いラッパー。権限の判定はエンドポイント側（Authorize）で行い、このレシピは応答をそのまま返す（権限が確認できない・存在しない場合は allowed=false と reason）。引数は workspace（必須。デプロイの起点の workspace の名前。List Workspaces ツールで確かめる。推測で埋めない。MCP の接続の環境とは無関係）、environment（必須。デプロイの起点の環境。Workato の画面の記述では DEV の環境。workspace と組で指定する。デプロイ先の環境の型〔environment_type〕とは別）、deployment_id（必須。正の整数を文字列で指定）。結果は allowed / reason / workspace（実際に使われた起点の workspace。ゲートウェイの権限確認が許可し、応答を受け取れたときに返る（失敗・結果不明を含む）。権限確認での拒否と、応答を受け取れなかったとき（コネクタの失敗）は空） / environment（実際に使われた起点の環境。ゲートウェイの権限確認が許可し、応答を受け取れたときに返る（失敗・結果不明を含む）。権限確認での拒否と、応答を受け取れなかったとき（コネクタの失敗）は空） / id / state / detailed_state / environment_type（デプロイ先の環境の型。入力の environment とは別） / title / description / created_at / performed_by_name。コネクタのエラー（認可の期限切れ・通信失敗など）は、固定文言（allowed=false）で返す。読み取り専用。"
+}

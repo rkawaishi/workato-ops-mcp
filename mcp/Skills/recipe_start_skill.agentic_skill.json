@@ -1,0 +1,14 @@
+{
+  "name": "Recipe Start (Skill)",
+  "references": {
+    "recipe_id": {
+      "id": {
+        "folder": "Skills",
+        "name": "Recipe Start (Skill)",
+        "zip_name": "Skills/recipe_start_skill.recipe.json"
+      },
+      "type": "recipe"
+    }
+  },
+  "trigger_description": "MCP ツール（Workato Ops MCP v2）: 指定レシピ（recipe_id。workspace と environment で指定した操作対象にあるレシピ）を開始する（**状態変更**。ユーザーの明示的な確認を取ってから実行する）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（POST api/recipe-start）を呼ぶ薄いラッパー。権限の判定（そのレシピが属するプロジェクトでの recipes start 権限）はエンドポイント側（Authorize）で行い、このレシピは応答をそのまま返す（呼び出し元の検証に失敗した場合・権限がない場合・レシピが存在しない場合は、いずれも allowed=false と reason。理由は区別しない）。結果不明の扱い: reason に「結果不明」「outcome may be UNKNOWN」「the outcome is unknown」とある、または verified=false の場合は、自動で再試行せず、先に状態を確認する（このレシピとコネクタは、どんな失敗でも再送しない。結果不明の注意文は、エンドポイントが返すものをそのまま通す）。コネクタのエラー（認可の期限切れ・通信失敗・タイムアウトなど）は、読み取り系の「try again later」ではなく、結果不明の注意文（allowed=false、reason=`the outcome is unknown; do NOT retry automatically; check the current state (recipe status / Deploy List / Deploy Status) first`）で返す。引数は workspace（必須。操作対象の workspace の名前。List Workspaces ツールで確かめる。推測で埋めない。MCP の接続の環境とは無関係）、environment（必須。操作対象の workspace の環境。workspace と組で指定する。MCP の接続の環境とは無関係）、recipe_id（必須。正の整数を文字列で指定）。結果は allowed / reason / workspace（実際に使われた workspace。ゲートウェイの権限確認が許可し、応答を受け取れたときに返る（失敗・結果不明を含む）。権限確認での拒否と、応答を受け取れなかったとき（コネクタの失敗）は空） / environment（実際に使われた環境。ゲートウェイの権限確認が許可し、応答を受け取れたときに返る（失敗・結果不明を含む）。権限確認での拒否と、応答を受け取れなかったとき（コネクタの失敗）は空） / verified / running / note（project_id・トークンは返さない）。allowed=true は「権限確認を通った」という意味で、成功を意味しない（成功は verified=true）。マスク（mask_data）不要の理由: この操作は秘密（トークン・資格情報・個人情報）を運ばない。入力は workspace・environment・レシピ ID だけ、出力は allowed / reason / workspace / environment / verified / running / note だけ。（本人の特定は、この入力ではなく VUA の接続の Okta トークンで行い、トークンはコネクタが付与するのでジョブの入出力には出ない）。秘密を運ぶ OAuth 系ツール（T-O）や、他レシピのジョブの実データを運ぶ Job List / Job Get とは扱いが異なる。"
+}

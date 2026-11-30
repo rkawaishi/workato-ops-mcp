@@ -1,0 +1,14 @@
+{
+  "name": "Connection List (Skill)",
+  "references": {
+    "recipe_id": {
+      "id": {
+        "folder": "Skills",
+        "name": "Connection List (Skill)",
+        "zip_name": "Skills/connection_list_skill.recipe.json"
+      },
+      "type": "recipe"
+    }
+  },
+  "trigger_description": "MCP ツール（Workato Ops MCP v2）: 指定したプロジェクト（project_id。workspace と environment で指定した操作対象のワークスペース）の接続の一覧（id・name・provider・folder_id・authorization_status・updated_at・connection_lost_at）を返す（最大 100 件・既定 50 件。page で続きを取得）。操作対象は、必須の workspace と environment の組で指定する（指定できる組は List Workspaces ツールで確かめる。推測で埋めない）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（GET api/resource-list。kind は connections に固定）を呼ぶ薄いラッパー。権限の判定（そのプロジェクトの閲覧権限）と、返す項目の絞り込み（許可リスト）はエンドポイント側で行い、このレシピは応答をそのまま返す（権限がない場合・プロジェクトが存在しない場合・取得に失敗した場合は allowed=false で、reason に固定文言が入る）。接続の資格情報・認可エラーの文言は返さない。コネクタのエラー（認可の期限切れ・通信失敗など）は、固定文言（allowed=false）で返す。引数は workspace（必須）、environment（必須。dev または prod。MCP の接続の環境とは無関係）、project_id（必須。正の整数を文字列で指定。Project List ツールで確かめる）、limit（任意。1〜100、既定 50。文字列で指定）、page（任意。1 以上、既定 1。文字列で指定）。未指定の任意引数は、コネクタがクエリに載せない。結果は allowed / reason / workspace / environment / kind / count / truncated / items_json（JSON 配列の文字列。各要素のキーは id, name, provider, folder_id, authorization_status, updated_at, connection_lost_at）。読み取り専用。マスク（mask_data）: 接続の一覧を運ぶため、コネクタ呼び出しと成功時の return_result に付ける。"
+}

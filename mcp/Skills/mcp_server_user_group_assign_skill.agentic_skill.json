@@ -1,0 +1,14 @@
+{
+  "name": "MCP Server User Group Assign (Skill)",
+  "references": {
+    "recipe_id": {
+      "id": {
+        "folder": "Skills",
+        "name": "MCP Server User Group Assign (Skill)",
+        "zip_name": "Skills/mcp_server_user_group_assign_skill.recipe.json"
+      },
+      "type": "recipe"
+    }
+  },
+  "trigger_description": "MCP ツール（Workato Ops MCP v2）: 指定した MCP サーバー（handle。workspace と environment で指定した操作対象にあるサーバー）のエンドユーザーのグループ（IdP ユーザーグループ）を追加する（**状態変更**。誰がその MCP サーバーを使えるかが変わる。**呼ぶたびに**、ユーザーの明示的な確認を取ってから実行する。前の確認を流用しない。対象が prod のときは毎回）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（POST api/mcp-server-user-group-assign）を呼ぶ薄いラッパー。権限の判定（そのサーバーが属するプロジェクトでのエンドユーザーのアクセスの管理。権限キーは設計上 apim_mcp_url.manage_access で、実機は未確認）、サーバーの確認（auth_type が workato_idp のものだけ）、ID の検査、差分の計算、書き込み後の再読み取りによる検証は、エンドポイント側と、その先の executor で行い、このレシピは応答をそのまま返す。許可されたあとの結果は outcome で運ぶ（allowed=true はゲートを通ったという意味で、成功を意味しない）: applied = 変更して、再読み取りで確認した（verified=true）、no_change = 変更の必要が無く、何も送らなかった（verified=true。既に割り当て済みの ID の追加）、not_executed = 何も変更していない（reason に理由。例: auth_type が workato_idp でない、ID の形・件数が不正、サーバーを読めない、上流が拒否した）、unknown = 結果が確認できない（変更された可能性がある）。結果不明の扱い: outcome が unknown、verified=false、または reason に「結果不明」「outcome may be UNKNOWN」「the outcome is unknown」「outcome UNKNOWN」とあるときは、自動で再試行せず、先に MCP Server Get で idp_user_group_ids を読み、ユーザーに伝える（このレシピとコネクタは、どんな失敗でも再送しない）。コネクタのエラー（認可の期限切れ・通信失敗・タイムアウトなど）は、読み取り系の「try again later」ではなく、結果不明の注意文（allowed=false、outcome=unknown、verified=false、reason=`the outcome is unknown; do NOT retry automatically; check the current state first (read the MCP server with MCP Server Get and look at idp_user_group_ids)`）で返す。実行後は、MCP Server Get（project_id は MCP Server List の結果の各要素にある）で idp_user_group_ids を読み直して報告する（verified の二重確認）。引数は workspace（必須。List Workspaces ツールで確かめる。推測で埋めない。MCP の接続の環境とは無関係）、environment（必須。workspace と組で指定する）、handle（必須。MCP Server List ツールで確かめる）、idp_user_group_ids（必須。追加する ID をカンマ区切りの 1 つの文字列で。1 回に 1〜10 件。各 ID は英数字・_・-、64 文字まで。MCP Server User Group List ツールで確かめる。推測で埋めない）。結果は allowed / reason / outcome / verified / idp_user_group_ids_after（適用後のグループ ID の配列。最大 50）/ workspace / environment（workspace・environment は、ゲートウェイの権限確認が許可し、応答を受け取れたときに返る。権限確認での拒否と、応答を受け取れなかったとき〔コネクタの失敗〕は空）。mcp_url（トークンを含む URL）・トークン・サーバーの名前や説明・project_id は返さない。allowed=false は、権限なし・サーバーが見つからない（reason が mcp_server not found in target で始まる。handle か対象の指定の誤りの合図で、権限の問題ではない）・確認の失敗などで、そのままユーザーに伝える。マスク（mask_data）不要の理由: この操作は秘密（トークン・資格情報・個人情報）を運ばない。入力は workspace・environment・handle・グループ ID だけ（グループ ID は秘密ではない）、出力は allowed / reason / outcome / verified / idp_user_group_ids_after / workspace / environment だけ。（本人の特定は、この入力ではなく VUA の接続の Okta トークンで行い、トークンはコネクタが付与するのでジョブの入出力には出ない）。"
+}

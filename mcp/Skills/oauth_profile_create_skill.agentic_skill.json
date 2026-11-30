@@ -1,0 +1,14 @@
+{
+  "name": "OAuth Profile Create (Skill)",
+  "references": {
+    "recipe_id": {
+      "id": {
+        "folder": "Skills",
+        "name": "OAuth Profile Create (Skill)",
+        "zip_name": "Skills/oauth_profile_create_skill.recipe.json"
+      },
+      "type": "recipe"
+    }
+  },
+  "trigger_description": "MCP ツール（Workato Ops MCP v2）: 指定した対象（workspace と environment）の workspace にカスタム OAuth プロファイルを 1 件作成する（**状態変更・非冪等**。再送すると重複して作成される。ユーザーの明示的な確認を取ってから実行する）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（POST api/oauth-profile-create）を呼ぶ薄いラッパー。権限の判定（Custom OAuth profiles の create）はエンドポイント側（Authorize）で行い、このレシピは応答をそのまま返す（呼び出し元の検証に失敗した場合・権限がない場合は、いずれも allowed=false と reason。理由は区別しない）。引数は workspace（必須。操作対象の workspace の名前。List Workspaces ツールで確かめる。推測で埋めない。MCP の接続の環境とは無関係）、environment（必須。操作対象の workspace の環境。workspace と組で指定する。MCP の接続の環境とは無関係）、name・provider・client_id・client_secret（いずれも必須。文字列）と token（任意。Slack 専用。Slack 以外では指定しない）。client_secret・token は機密: ユーザーが明示的に渡した値だけを使い、会話・出力に再掲しない。このレシピは、トリガーの入力とコネクタ呼び出しのステップにmask_data を付け、秘密の pill を return_result・catch に渡さない（出力は id / name / provider / reason と、実際に使われた workspace / environment だけで、秘密は返らない）。結果は allowed / reason / workspace（実際に使われた workspace。ゲートウェイの権限確認が許可し、応答を受け取れたときに返る（失敗・結果不明を含む）。権限確認での拒否と、応答を受け取れなかったとき（コネクタの失敗）は空） / environment（実際に使われた環境。ゲートウェイの権限確認が許可し、応答を受け取れたときに返る（失敗・結果不明を含む）。権限確認での拒否と、応答を受け取れなかったとき（コネクタの失敗）は空） / id / name / provider（client_id・client_secret・token・メールアドレスは返さない）。allowed=true は「権限確認を通った」という意味で、成功を意味しない。作成できたかは、reason が空で id が入っていること（reason が空でない場合は、失敗または結果不明）。結果不明の扱い: reason に「結果不明」「outcome may be UNKNOWN」「the outcome is unknown」とある場合は（allowed が true でも false でも）、自動で再試行せず、先に既存のカスタム OAuth プロファイルの状態を確認する（この MCP にはプロファイルの一覧ツールが無いので、利用者に Workato で確認してもらう）。このレシピとコネクタは、どんな失敗でも再送しない。結果不明の注意文は、エンドポイントが返すものをそのまま通す。コネクタのエラー（認可の期限切れ・通信失敗・タイムアウトなど）は、読み取り系の「try again later」ではなく、結果不明の注意文（allowed=false、reason=`the outcome is unknown; do NOT retry automatically; check the current state first (list the custom OAuth profiles)`）で返す（作成されていない場合も、作成された場合もあり得る）。"
+}

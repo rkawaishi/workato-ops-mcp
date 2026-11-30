@@ -1,0 +1,21 @@
+{
+  "api_group_id": {
+    "folder": "",
+    "name": "Workato Developer API Gateway",
+    "zip_name": "workato_developer_api_gateway.api_group.json"
+  },
+  "cache_keys": [],
+  "cache_size_limit": 10240,
+  "cache_ttl": 0,
+  "legacy": false,
+  "method": "GET",
+  "name": "Deploy Status (Skill)",
+  "path": "skill-deploy-status",
+  "recipe_id": {
+    "folder": "Endpoints",
+    "name": "Workato Developer API Gateway | Endpoint | Deploy Status (Skill)",
+    "zip_name": "Endpoints/skill_workato_developer_api_gateway_endpoint_deploy_status.recipe.json"
+  },
+  "use_cache": false,
+  "validate_request": true
+}

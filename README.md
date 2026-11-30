@@ -1,0 +1,42 @@
+# workato-ops-mcp
+
+Workato Ops MCP の Skill 版追加資産です。
+
+このリポジトリは既存の Workato プロジェクトを置き換えるものではありません。既存の MCP、レシピ、カスタムコネクタを変更せず、Skill 用の追加資産だけを管理します。
+
+## 構成
+
+- `mcp/` — Skill 用カスタムコネクタ、25 個の Skill レシピ、Skill 定義、新しい MCP 定義
+- `api-gateway/` — `skill-*` API Gateway エンドポイントと対応レシピ
+
+## 認証ユーザーの識別
+
+各 Skill は Workato Skill の Start workflow trigger から次のコンテキストを取得します。
+
+```text
+context.user_email
+```
+
+この値を `caller_email` として Skill 用 API Gateway カスタムコネクタへ内部的に渡します。MCP の会話入力からメールアドレスを受け取ったり、ユーザーが入力したメールアドレスを信頼したりしません。
+
+Workato Skill のコンテキストには認証済み Workato ユーザーのメールアドレスが含まれます。詳細は [Workato Skill connector documentation](https://docs.workato.com/en/agentic/agent-studio/connectors/workato-skill-connector/start-workflow) を参照してください。
+
+## 既存プロジェクトへの追加
+
+API Gateway 側の追加レシピは、既存プロジェクトにある Authorize、Executor、Function 資産を参照します。このリポジトリ単体で既存 Workato プロジェクト全体を再構築するものではありません。
+
+追加時の順序は次のとおりです。
+
+1. `mcp/workato_developer_api_gateway_skill.custom_adapter.rb` を新しいカスタムコネクタとして登録・リリースする
+2. Workato が割り当てた provider 名を、Skill レシピ内の provider 参照と一致させる
+3. `api-gateway/` の `skill-*` エンドポイントを既存 API Gateway プロジェクトへ追加する
+4. Skill 用接続を作成し、サービス・トークンを Workato UI で設定する
+5. `mcp/Skills/` と `mcp/workato_ops_mcp_skills.mcp_server.json` を追加する
+
+接続資格情報、API トークン、`.wk` のローカル管理情報はこのリポジトリにコミットしません。
+
+## 注意
+
+- API Gateway のサービス・トークンは Skill 用エンドポイントだけに制限してください。
+- 状態変更系 Skill は Workato 側の確認設定と MCP ツール説明を維持してください。
+- `mcp/workato_developer_api_gateway_skill.custom_adapter.rb` の `api_token` は接続設定で入力し、ソースコードに書き込まないでください。

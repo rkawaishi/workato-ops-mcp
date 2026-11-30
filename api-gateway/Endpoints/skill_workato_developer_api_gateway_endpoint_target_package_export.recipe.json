@@ -1,0 +1,3028 @@
+{
+  "code": {
+    "as": "receive_request",
+    "block": {
+      "as": "if_target_shape",
+      "block": [
+        {
+          "as": "if_ids_valid",
+          "block": [
+            {
+              "as": "if_expected_project_valid",
+              "block": [
+                {
+                  "as": "try_resolve_target",
+                  "block": [
+                    {
+                      "as": "resolve_target",
+                      "comment": "操作対象を確定する（HTTP を送らない照合。トークンは扱わない）。workspace・environment（段 1 で、どちらも空でなく両方ある）を、接続の対象リストの有効な項目と完全一致で照合する。ok のときだけ先へ進み、返った target（正規形）を、以降の全部の呼び出しへそのまま渡す（リクエストの生の値は渡さない）。入出力は監査項目なのでマスクしない",
+                      "extended_input_schema": null,
+                      "extended_output_schema": [
+                        {
+                          "control_type": "checkbox",
+                          "extends_schema": false,
+                          "label": "ok",
+                          "name": "ok",
+                          "optional": true,
+                          "type": "boolean"
+                        },
+                        {
+                          "control_type": "text",
+                          "extends_schema": false,
+                          "label": "target",
+                          "name": "target",
+                          "optional": true,
+                          "type": "string"
+                        },
+                        {
+                          "control_type": "text",
+                          "extends_schema": false,
+                          "label": "workspace",
+                          "name": "workspace",
+                          "optional": true,
+                          "type": "string"
+                        },
+                        {
+                          "control_type": "text",
+                          "extends_schema": false,
+                          "label": "environment",
+                          "name": "environment",
+                          "optional": true,
+                          "type": "string"
+                        },
+                        {
+                          "control_type": "text",
+                          "extends_schema": false,
+                          "label": "message",
+                          "name": "message",
+                          "optional": true,
+                          "type": "string"
+                        }
+                      ],
+                      "input": {
+                        "environment": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"environment\"]}')}",
+                        "workspace": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"workspace\"]}')}"
+                      },
+                      "keyword": "action",
+                      "name": "resolve_target",
+                      "number": 5,
+                      "provider": "workato_developer_api_gateway_privileged__connector_2100034583_1794549938",
+                      "skip": false,
+                      "uuid": "c89d4132-c89a-4b20-a652-1ae0a9e83ee3",
+                      "visible_config_fields": [
+                        "workspace",
+                        "environment"
+                      ]
+                    },
+                    {
+                      "as": "catch_resolve_target",
+                      "block": {
+                        "as": "return_response_resolve_target_exception",
+                        "comment": "resolve_target が例外: 固定文言の 403（fail closed）",
+                        "extended_input_schema": [
+                          {
+                            "change_on_blur": true,
+                            "control_type": "select",
+                            "extends_schema": true,
+                            "label": "Response",
+                            "name": "http_status_code",
+                            "pick_list": [
+                              [
+                                "200 - OK",
+                                "200"
+                              ],
+                              [
+                                "403 - Forbidden",
+                                "403"
+                              ],
+                              [
+                                "422 - Unprocessable Entity",
+                                "422"
+                              ]
+                            ],
+                            "type": "string"
+                          },
+                          {
+                            "label": "Response body",
+                            "name": "response",
+                            "properties": {
+                              "control_type": "text",
+                              "label": "Message",
+                              "name": "message",
+                              "optional": false,
+                              "type": "string"
+                            },
+                            "type": "object"
+                          }
+                        ],
+                        "extended_output_schema": [
+                          {
+                            "change_on_blur": true,
+                            "control_type": "select",
+                            "extends_schema": true,
+                            "label": "Response",
+                            "name": "http_status_code",
+                            "pick_list": [
+                              [
+                                "200 - OK",
+                                "200"
+                              ],
+                              [
+                                "403 - Forbidden",
+                                "403"
+                              ],
+                              [
+                                "422 - Unprocessable Entity",
+                                "422"
+                              ]
+                            ],
+                            "type": "string"
+                          },
+                          {
+                            "label": "Response body",
+                            "name": "response",
+                            "properties": {
+                              "control_type": "text",
+                              "label": "Message",
+                              "name": "message",
+                              "optional": false,
+                              "type": "string"
+                            },
+                            "type": "object"
+                          }
+                        ],
+                        "input": {
+                          "http_status_code": "403",
+                          "response": {
+                            "message": "permission denied or not found"
+                          }
+                        },
+                        "keyword": "action",
+                        "name": "return_response",
+                        "number": 7,
+                        "provider": "workato_api_platform",
+                        "uuid": "a5806e9e-eca0-4808-ab6c-3109119bab14"
+                      },
+                      "comment": "resolve_target の例外は詳細を漏らさず固定文言の 403",
+                      "input": {
+                        "max_retry_count": "0",
+                        "retry_interval": "2"
+                      },
+                      "keyword": "catch",
+                      "number": 6,
+                      "skip": false,
+                      "uuid": "04ff210c-6964-42ad-9c34-06eea769aaf3"
+                    }
+                  ],
+                  "comment": "resolve_target をエラー監視。例外は catch で固定の 403",
+                  "input": {},
+                  "keyword": "try",
+                  "number": 4,
+                  "skip": false,
+                  "uuid": "be58b8fe-5769-4513-abaa-d8b04018682c"
+                },
+                {
+                  "as": "if_target_resolved",
+                  "block": [
+                    {
+                      "as": "try_verify_target",
+                      "block": [
+                        {
+                          "as": "verify_target",
+                          "comment": "操作対象を確かめる（読み取り専用。GET /api/users/me だけ）。実行のトークンの id・環境が期待どおりか（②・②'）、ゲート用の項目（同じ workspace の dev）のトークンが同じファミリーか（③）。target は resolve_target が返した正規形。ok のときだけ先へ進み、返った workspace_id を応答に載せる（要求の値の写しではない）。入出力は監査項目なのでマスクしない",
+                          "extended_input_schema": null,
+                          "extended_output_schema": [
+                            {
+                              "control_type": "checkbox",
+                              "extends_schema": false,
+                              "label": "ok",
+                              "name": "ok",
+                              "optional": true,
+                              "type": "boolean"
+                            },
+                            {
+                              "control_type": "text",
+                              "extends_schema": false,
+                              "label": "reason",
+                              "name": "reason",
+                              "optional": true,
+                              "type": "string"
+                            },
+                            {
+                              "control_type": "number",
+                              "extends_schema": false,
+                              "label": "workspace_id",
+                              "name": "workspace_id",
+                              "optional": true,
+                              "parse_output": "integer_conversion",
+                              "type": "integer"
+                            }
+                          ],
+                          "input": {
+                            "expected_workspace_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"expected_workspace_id\"]}')}",
+                            "target": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_privileged__connector_2100034583_1794549938\",\"line\":\"resolve_target\",\"path\":[\"target\"]}')}"
+                          },
+                          "keyword": "action",
+                          "name": "verify_target",
+                          "number": 10,
+                          "provider": "workato_developer_api_gateway_privileged__connector_2100034583_1794549938",
+                          "skip": false,
+                          "uuid": "3478a585-8348-4dd8-a46c-105f7440e3cb",
+                          "visible_config_fields": [
+                            "target",
+                            "expected_workspace_id"
+                          ]
+                        },
+                        {
+                          "as": "catch_verify_target",
+                          "block": {
+                            "as": "return_response_verify_target_exception",
+                            "comment": "verify_target が例外: 固定文言の 403（fail closed）",
+                            "extended_input_schema": [
+                              {
+                                "change_on_blur": true,
+                                "control_type": "select",
+                                "extends_schema": true,
+                                "label": "Response",
+                                "name": "http_status_code",
+                                "pick_list": [
+                                  [
+                                    "200 - OK",
+                                    "200"
+                                  ],
+                                  [
+                                    "403 - Forbidden",
+                                    "403"
+                                  ],
+                                  [
+                                    "422 - Unprocessable Entity",
+                                    "422"
+                                  ]
+                                ],
+                                "type": "string"
+                              },
+                              {
+                                "label": "Response body",
+                                "name": "response",
+                                "properties": {
+                                  "control_type": "text",
+                                  "label": "Message",
+                                  "name": "message",
+                                  "optional": false,
+                                  "type": "string"
+                                },
+                                "type": "object"
+                              }
+                            ],
+                            "extended_output_schema": [
+                              {
+                                "change_on_blur": true,
+                                "control_type": "select",
+                                "extends_schema": true,
+                                "label": "Response",
+                                "name": "http_status_code",
+                                "pick_list": [
+                                  [
+                                    "200 - OK",
+                                    "200"
+                                  ],
+                                  [
+                                    "403 - Forbidden",
+                                    "403"
+                                  ],
+                                  [
+                                    "422 - Unprocessable Entity",
+                                    "422"
+                                  ]
+                                ],
+                                "type": "string"
+                              },
+                              {
+                                "label": "Response body",
+                                "name": "response",
+                                "properties": {
+                                  "control_type": "text",
+                                  "label": "Message",
+                                  "name": "message",
+                                  "optional": false,
+                                  "type": "string"
+                                },
+                                "type": "object"
+                              }
+                            ],
+                            "input": {
+                              "http_status_code": "403",
+                              "response": {
+                                "message": "permission denied or not found"
+                              }
+                            },
+                            "keyword": "action",
+                            "name": "return_response",
+                            "number": 12,
+                            "provider": "workato_api_platform",
+                            "uuid": "188c5cde-c83b-4f7b-8c4f-6465f1d75583"
+                          },
+                          "comment": "verify_target の例外は詳細を漏らさず固定文言の 403",
+                          "input": {
+                            "max_retry_count": "0",
+                            "retry_interval": "2"
+                          },
+                          "keyword": "catch",
+                          "number": 11,
+                          "skip": false,
+                          "uuid": "2d38c689-2d4d-44cd-806f-d92ab4d21fa6"
+                        }
+                      ],
+                      "comment": "verify_target をエラー監視。例外は catch で固定の 403",
+                      "input": {},
+                      "keyword": "try",
+                      "number": 9,
+                      "skip": false,
+                      "uuid": "da392091-9360-4154-b158-409f151b25f4"
+                    },
+                    {
+                      "as": "if_target_verified",
+                      "block": [
+                        {
+                          "as": "try_authorize",
+                          "block": [
+                            {
+                              "as": "call_recipe_authorize",
+                              "comment": "Authorize Folder（mode=pull）に呼び出し元メール（JWT の email）と folder_id と、resolve_target が返した target を渡す。権限リストは Authorize Folder 内のリテラル。呼び出し元のメール（個人情報）が通るステップなので mask_data",
+                              "dynamicPickListSelection": {
+                                "flow_id": "Workato Developer API Gateway | Authorize Folder"
+                              },
+                              "extended_input_schema": {
+                                "extends_schema": false,
+                                "label": "Parameters",
+                                "name": "parameters",
+                                "properties": [
+                                  {
+                                    "control_type": "text",
+                                    "extends_schema": false,
+                                    "label": "呼び出し元のメール（API クライアントが検証した JWT の email。マスク対象）",
+                                    "name": "caller_email",
+                                    "optional": false,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "control_type": "text",
+                                    "extends_schema": false,
+                                    "label": "Folder ID（プロジェクトのルートフォルダ。文字列）",
+                                    "name": "folder_id",
+                                    "optional": false,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "control_type": "text",
+                                    "extends_schema": false,
+                                    "label": "Mode (pull | push)",
+                                    "name": "mode",
+                                    "optional": false,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "control_type": "text",
+                                    "extends_schema": false,
+                                    "label": "Push privileges（mode=push のときだけ使う。カンマ区切りの category.privilege）",
+                                    "name": "push_privileges",
+                                    "optional": true,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "control_type": "text",
+                                    "extends_schema": false,
+                                    "label": "Push environment privileges（mode=push のときだけ使う。`;` 区切りの <カテゴリ>=<権限>。空・未設定なら環境単位の条件なし）",
+                                    "name": "push_environment_privileges",
+                                    "optional": true,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "control_type": "text",
+                                    "extends_schema": false,
+                                    "label": "Target（<workspace>:<environment> の正規形。コネクタが接続の対象のリストと照合する）",
+                                    "name": "target",
+                                    "optional": false,
+                                    "type": "string"
+                                  }
+                                ],
+                                "type": "object"
+                              },
+                              "extended_output_schema": {
+                                "extends_schema": false,
+                                "label": "Result",
+                                "name": "result",
+                                "properties": [
+                                  {
+                                    "control_type": "checkbox",
+                                    "extends_schema": false,
+                                    "label": "Allowed",
+                                    "name": "allowed",
+                                    "optional": false,
+                                    "parse_output": "boolean_conversion",
+                                    "render_input": "boolean_conversion",
+                                    "toggle_field": {
+                                      "control_type": "text",
+                                      "label": "Allowed",
+                                      "name": "allowed",
+                                      "optional": false,
+                                      "toggle_hint": "Use custom value",
+                                      "type": "boolean"
+                                    },
+                                    "toggle_hint": "Select from option list",
+                                    "type": "boolean"
+                                  },
+                                  {
+                                    "control_type": "text",
+                                    "extends_schema": false,
+                                    "label": "Reason",
+                                    "name": "reason",
+                                    "optional": true,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "control_type": "text",
+                                    "extends_schema": false,
+                                    "label": "Email",
+                                    "name": "email",
+                                    "optional": true,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "control_type": "text",
+                                    "extends_schema": false,
+                                    "label": "Project ID",
+                                    "name": "project_id",
+                                    "optional": true,
+                                    "type": "string"
+                                  }
+                                ],
+                                "type": "object"
+                              },
+                              "input": {
+                                "flow_id": {
+                                  "folder": "Functions",
+                                  "name": "Workato Developer API Gateway | Authorize Folder",
+                                  "zip_name": "Functions/workato_developer_api_gateway_authorize_folder.recipe.json"
+                                },
+                                "parameters": {
+                                  "caller_email": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"caller_email\"]}').to_s",
+                                  "folder_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"folder_id\"]}')}",
+                                  "mode": "pull",
+                                  "target": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_privileged__connector_2100034583_1794549938\",\"line\":\"resolve_target\",\"path\":[\"target\"]}')}"
+                                }
+                              },
+                              "keyword": "action",
+                              "mask_data": true,
+                              "name": "call_recipe",
+                              "number": 15,
+                              "provider": "workato_recipe_function",
+                              "skip": false,
+                              "uuid": "7bb9706c-99ca-4488-9487-fd6dbfa676d8",
+                              "visible_config_fields": [
+                                "flow_id",
+                                "parameters",
+                                "parameters.caller_email",
+                                "parameters.folder_id",
+                                "parameters.mode",
+                                "parameters.target"
+                              ]
+                            },
+                            {
+                              "as": "catch_authorize",
+                              "block": {
+                                "as": "return_response_authorize_exception",
+                                "comment": "Authorize Folder が例外: 固定文言の 403（fail closed。executor は呼ばない）",
+                                "extended_input_schema": [
+                                  {
+                                    "change_on_blur": true,
+                                    "control_type": "select",
+                                    "extends_schema": true,
+                                    "label": "Response",
+                                    "name": "http_status_code",
+                                    "pick_list": [
+                                      [
+                                        "200 - OK",
+                                        "200"
+                                      ],
+                                      [
+                                        "403 - Forbidden",
+                                        "403"
+                                      ],
+                                      [
+                                        "422 - Unprocessable Entity",
+                                        "422"
+                                      ]
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "label": "Response body",
+                                    "name": "response",
+                                    "properties": {
+                                      "control_type": "text",
+                                      "label": "Message",
+                                      "name": "message",
+                                      "optional": false,
+                                      "type": "string"
+                                    },
+                                    "type": "object"
+                                  }
+                                ],
+                                "extended_output_schema": [
+                                  {
+                                    "change_on_blur": true,
+                                    "control_type": "select",
+                                    "extends_schema": true,
+                                    "label": "Response",
+                                    "name": "http_status_code",
+                                    "pick_list": [
+                                      [
+                                        "200 - OK",
+                                        "200"
+                                      ],
+                                      [
+                                        "403 - Forbidden",
+                                        "403"
+                                      ],
+                                      [
+                                        "422 - Unprocessable Entity",
+                                        "422"
+                                      ]
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "label": "Response body",
+                                    "name": "response",
+                                    "properties": {
+                                      "control_type": "text",
+                                      "label": "Message",
+                                      "name": "message",
+                                      "optional": false,
+                                      "type": "string"
+                                    },
+                                    "type": "object"
+                                  }
+                                ],
+                                "input": {
+                                  "http_status_code": "403",
+                                  "response": {
+                                    "message": "permission denied or not found"
+                                  }
+                                },
+                                "keyword": "action",
+                                "name": "return_response",
+                                "number": 17,
+                                "provider": "workato_api_platform",
+                                "uuid": "c9d232d0-28d3-47a0-8f0d-143ece77476c"
+                              },
+                              "comment": "Authorize Folder の例外は詳細を漏らさず固定文言の 403",
+                              "input": {
+                                "max_retry_count": "0",
+                                "retry_interval": "2"
+                              },
+                              "keyword": "catch",
+                              "number": 16,
+                              "skip": false,
+                              "uuid": "b52fe983-f14d-4c41-bd78-5fff5e1ba95e"
+                            }
+                          ],
+                          "comment": "Authorize Folder の呼び出しをエラー監視。例外は catch で固定の 403",
+                          "input": {},
+                          "keyword": "try",
+                          "number": 14,
+                          "skip": false,
+                          "uuid": "02dd4aa5-c2f8-40d2-99d4-a6aa6bd00155"
+                        },
+                        {
+                          "as": "if_authorized",
+                          "block": [
+                            {
+                              "as": "if_expected_project_ok",
+                              "block": [
+                                {
+                                  "as": "try_export",
+                                  "block": [
+                                    {
+                                      "as": "call_recipe_export",
+                                      "comment": "特権実行体（Package Export Execute, mode=start）。owner_email は JWT の email。expected_project_id は Authorize Folder が返した project_id（監査用。要求の expected_project_id ではない）。target は resolve_target が返した値。メールが通るので mask_data",
+                                      "dynamicPickListSelection": {
+                                        "flow_id": "Workato Developer API Gateway | Package Export Execute (privileged executor)"
+                                      },
+                                      "extended_input_schema": {
+                                        "extends_schema": false,
+                                        "label": "Parameters",
+                                        "name": "parameters",
+                                        "properties": [
+                                          {
+                                            "control_type": "text",
+                                            "extends_schema": false,
+                                            "label": "Mode (start | resolve)",
+                                            "name": "mode",
+                                            "optional": false,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "control_type": "text",
+                                            "extends_schema": false,
+                                            "label": "Owner email",
+                                            "name": "owner_email",
+                                            "optional": false,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "control_type": "text",
+                                            "extends_schema": false,
+                                            "label": "Folder ID（start: export するフォルダ。resolve: 要求のフォルダ。束縛先のフォルダと比べる）",
+                                            "name": "folder_id",
+                                            "optional": true,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "control_type": "text",
+                                            "extends_schema": false,
+                                            "label": "Expected project ID（監査用。コネクタは使わない）",
+                                            "name": "expected_project_id",
+                                            "optional": true,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "control_type": "text",
+                                            "extends_schema": false,
+                                            "label": "Package ID",
+                                            "name": "package_id",
+                                            "optional": true,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "control_type": "text",
+                                            "extends_schema": false,
+                                            "label": "Target（<workspace>:<environment> の正規形。コネクタが接続の対象のリストと照合する）",
+                                            "name": "target",
+                                            "optional": false,
+                                            "type": "string"
+                                          }
+                                        ],
+                                        "type": "object"
+                                      },
+                                      "extended_output_schema": {
+                                        "extends_schema": false,
+                                        "label": "Result",
+                                        "name": "result",
+                                        "properties": [
+                                          {
+                                            "control_type": "checkbox",
+                                            "extends_schema": false,
+                                            "label": "OK",
+                                            "name": "ok",
+                                            "optional": false,
+                                            "parse_output": "boolean_conversion",
+                                            "render_input": "boolean_conversion",
+                                            "toggle_field": {
+                                              "control_type": "text",
+                                              "label": "OK",
+                                              "name": "ok",
+                                              "optional": false,
+                                              "toggle_hint": "Use custom value",
+                                              "type": "boolean"
+                                            },
+                                            "toggle_hint": "Select from option list",
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "control_type": "checkbox",
+                                            "extends_schema": false,
+                                            "label": "Permitted",
+                                            "name": "permitted",
+                                            "optional": true,
+                                            "parse_output": "boolean_conversion",
+                                            "render_input": "boolean_conversion",
+                                            "toggle_field": {
+                                              "control_type": "text",
+                                              "label": "Permitted",
+                                              "name": "permitted",
+                                              "optional": true,
+                                              "toggle_hint": "Use custom value",
+                                              "type": "boolean"
+                                            },
+                                            "toggle_hint": "Select from option list",
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "control_type": "integer",
+                                            "extends_schema": false,
+                                            "label": "Package ID",
+                                            "name": "package_id",
+                                            "optional": true,
+                                            "parse_output": "integer_conversion",
+                                            "type": "integer"
+                                          },
+                                          {
+                                            "control_type": "text",
+                                            "extends_schema": false,
+                                            "label": "Status",
+                                            "name": "status",
+                                            "optional": true,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "control_type": "integer",
+                                            "extends_schema": false,
+                                            "label": "Folder ID（resolve: マニフェスト名に束縛したフォルダ。要求のフォルダと一致したときだけ返す。拒否・不一致は空）",
+                                            "name": "folder_id",
+                                            "optional": true,
+                                            "parse_output": "integer_conversion",
+                                            "type": "integer"
+                                          },
+                                          {
+                                            "control_type": "text",
+                                            "extends_schema": false,
+                                            "label": "Reason（拒否のときの固定コード。resolve で束縛先が要求のフォルダと違えば folder_mismatch）",
+                                            "name": "reason",
+                                            "optional": true,
+                                            "type": "string"
+                                          }
+                                        ],
+                                        "type": "object"
+                                      },
+                                      "input": {
+                                        "flow_id": {
+                                          "folder": "Executors",
+                                          "name": "Workato Developer API Gateway | Package Export Execute (privileged executor)",
+                                          "zip_name": "Executors/workato_developer_api_gateway_package_export_execute_privileged_executor.recipe.json"
+                                        },
+                                        "parameters": {
+                                          "expected_project_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_authorize\",\"path\":[\"result\",\"project_id\"]}')}",
+                                          "folder_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"folder_id\"]}')}",
+                                          "mode": "start",
+                                          "owner_email": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"caller_email\"]}').to_s",
+                                          "target": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_privileged__connector_2100034583_1794549938\",\"line\":\"resolve_target\",\"path\":[\"target\"]}')}"
+                                        }
+                                      },
+                                      "keyword": "action",
+                                      "mask_data": true,
+                                      "name": "call_recipe",
+                                      "number": 21,
+                                      "provider": "workato_recipe_function",
+                                      "skip": false,
+                                      "uuid": "f44c760f-9d37-452e-b3a1-0bc0cc42c5ff",
+                                      "visible_config_fields": [
+                                        "flow_id",
+                                        "parameters",
+                                        "parameters.mode",
+                                        "parameters.owner_email",
+                                        "parameters.folder_id",
+                                        "parameters.expected_project_id",
+                                        "parameters.target"
+                                      ]
+                                    },
+                                    {
+                                      "as": "catch_export",
+                                      "block": {
+                                        "as": "return_response_export_exception",
+                                        "comment": "executor が例外: 固定文言の 403",
+                                        "extended_input_schema": [
+                                          {
+                                            "change_on_blur": true,
+                                            "control_type": "select",
+                                            "extends_schema": true,
+                                            "label": "Response",
+                                            "name": "http_status_code",
+                                            "pick_list": [
+                                              [
+                                                "200 - OK",
+                                                "200"
+                                              ],
+                                              [
+                                                "403 - Forbidden",
+                                                "403"
+                                              ],
+                                              [
+                                                "422 - Unprocessable Entity",
+                                                "422"
+                                              ]
+                                            ],
+                                            "type": "string"
+                                          },
+                                          {
+                                            "label": "Response body",
+                                            "name": "response",
+                                            "properties": {
+                                              "control_type": "text",
+                                              "label": "Message",
+                                              "name": "message",
+                                              "optional": false,
+                                              "type": "string"
+                                            },
+                                            "type": "object"
+                                          }
+                                        ],
+                                        "extended_output_schema": [
+                                          {
+                                            "change_on_blur": true,
+                                            "control_type": "select",
+                                            "extends_schema": true,
+                                            "label": "Response",
+                                            "name": "http_status_code",
+                                            "pick_list": [
+                                              [
+                                                "200 - OK",
+                                                "200"
+                                              ],
+                                              [
+                                                "403 - Forbidden",
+                                                "403"
+                                              ],
+                                              [
+                                                "422 - Unprocessable Entity",
+                                                "422"
+                                              ]
+                                            ],
+                                            "type": "string"
+                                          },
+                                          {
+                                            "label": "Response body",
+                                            "name": "response",
+                                            "properties": {
+                                              "control_type": "text",
+                                              "label": "Message",
+                                              "name": "message",
+                                              "optional": false,
+                                              "type": "string"
+                                            },
+                                            "type": "object"
+                                          }
+                                        ],
+                                        "input": {
+                                          "http_status_code": "403",
+                                          "response": {
+                                            "message": "permission denied or not found"
+                                          }
+                                        },
+                                        "keyword": "action",
+                                        "name": "return_response",
+                                        "number": 23,
+                                        "provider": "workato_api_platform",
+                                        "uuid": "a8a63280-6eb2-477c-a768-854b7bfdebbc"
+                                      },
+                                      "comment": "executor の例外は詳細を漏らさず固定文言の 403",
+                                      "input": {
+                                        "max_retry_count": "0",
+                                        "retry_interval": "2"
+                                      },
+                                      "keyword": "catch",
+                                      "number": 22,
+                                      "skip": false,
+                                      "uuid": "3d4997d1-c5e0-4f74-b6f5-97a2f612cf7e"
+                                    }
+                                  ],
+                                  "comment": "export 開始の executor 呼び出しをエラー監視。例外は catch で固定の 403",
+                                  "input": {},
+                                  "keyword": "try",
+                                  "number": 20,
+                                  "skip": false,
+                                  "uuid": "2f03ffe5-02fe-4246-9935-32ee85537c5d"
+                                },
+                                {
+                                  "as": "if_export_ok",
+                                  "block": [
+                                    {
+                                      "as": "return_response_success",
+                                      "comment": "export を開始した結果（status と package_id）＋ 確定した対象のエコー ＋ project_id（J3b。Authorize Folder が解決した値を整数で）",
+                                      "extended_input_schema": [
+                                        {
+                                          "change_on_blur": true,
+                                          "control_type": "select",
+                                          "extends_schema": true,
+                                          "label": "Response",
+                                          "name": "http_status_code",
+                                          "pick_list": [
+                                            [
+                                              "200 - OK",
+                                              "200"
+                                            ],
+                                            [
+                                              "403 - Forbidden",
+                                              "403"
+                                            ],
+                                            [
+                                              "422 - Unprocessable Entity",
+                                              "422"
+                                            ]
+                                          ],
+                                          "type": "string"
+                                        },
+                                        {
+                                          "label": "Response body",
+                                          "name": "response",
+                                          "properties": [
+                                            {
+                                              "control_type": "text",
+                                              "label": "status",
+                                              "name": "status",
+                                              "optional": false,
+                                              "type": "string"
+                                            },
+                                            {
+                                              "control_type": "integer",
+                                              "label": "package_id",
+                                              "name": "package_id",
+                                              "optional": true,
+                                              "parse_output": "integer_conversion",
+                                              "type": "integer"
+                                            },
+                                            {
+                                              "control_type": "text",
+                                              "label": "workspace",
+                                              "name": "workspace",
+                                              "optional": true,
+                                              "type": "string"
+                                            },
+                                            {
+                                              "control_type": "text",
+                                              "label": "environment",
+                                              "name": "environment",
+                                              "optional": true,
+                                              "type": "string"
+                                            },
+                                            {
+                                              "control_type": "integer",
+                                              "label": "workspace_id",
+                                              "name": "workspace_id",
+                                              "optional": true,
+                                              "parse_output": "integer_conversion",
+                                              "type": "integer"
+                                            },
+                                            {
+                                              "control_type": "integer",
+                                              "label": "project_id",
+                                              "name": "project_id",
+                                              "optional": true,
+                                              "parse_output": "integer_conversion",
+                                              "type": "integer"
+                                            }
+                                          ],
+                                          "type": "object"
+                                        }
+                                      ],
+                                      "extended_output_schema": [
+                                        {
+                                          "change_on_blur": true,
+                                          "control_type": "select",
+                                          "extends_schema": true,
+                                          "label": "Response",
+                                          "name": "http_status_code",
+                                          "pick_list": [
+                                            [
+                                              "200 - OK",
+                                              "200"
+                                            ],
+                                            [
+                                              "403 - Forbidden",
+                                              "403"
+                                            ],
+                                            [
+                                              "422 - Unprocessable Entity",
+                                              "422"
+                                            ]
+                                          ],
+                                          "type": "string"
+                                        },
+                                        {
+                                          "label": "Response body",
+                                          "name": "response",
+                                          "properties": [
+                                            {
+                                              "control_type": "text",
+                                              "label": "status",
+                                              "name": "status",
+                                              "optional": false,
+                                              "type": "string"
+                                            },
+                                            {
+                                              "control_type": "integer",
+                                              "label": "package_id",
+                                              "name": "package_id",
+                                              "optional": true,
+                                              "parse_output": "integer_conversion",
+                                              "type": "integer"
+                                            },
+                                            {
+                                              "control_type": "text",
+                                              "label": "workspace",
+                                              "name": "workspace",
+                                              "optional": true,
+                                              "type": "string"
+                                            },
+                                            {
+                                              "control_type": "text",
+                                              "label": "environment",
+                                              "name": "environment",
+                                              "optional": true,
+                                              "type": "string"
+                                            },
+                                            {
+                                              "control_type": "integer",
+                                              "label": "workspace_id",
+                                              "name": "workspace_id",
+                                              "optional": true,
+                                              "parse_output": "integer_conversion",
+                                              "type": "integer"
+                                            },
+                                            {
+                                              "control_type": "integer",
+                                              "label": "project_id",
+                                              "name": "project_id",
+                                              "optional": true,
+                                              "parse_output": "integer_conversion",
+                                              "type": "integer"
+                                            }
+                                          ],
+                                          "type": "object"
+                                        }
+                                      ],
+                                      "input": {
+                                        "http_status_code": "200",
+                                        "response": {
+                                          "environment": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_privileged__connector_2100034583_1794549938\",\"line\":\"resolve_target\",\"path\":[\"environment\"]}').to_s",
+                                          "package_id": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_export\",\"path\":[\"result\",\"package_id\"]}')",
+                                          "project_id": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_authorize\",\"path\":[\"result\",\"project_id\"]}').to_i",
+                                          "status": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_export\",\"path\":[\"result\",\"status\"]}').to_s",
+                                          "workspace": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_privileged__connector_2100034583_1794549938\",\"line\":\"resolve_target\",\"path\":[\"workspace\"]}').to_s",
+                                          "workspace_id": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_privileged__connector_2100034583_1794549938\",\"line\":\"verify_target\",\"path\":[\"workspace_id\"]}')"
+                                        }
+                                      },
+                                      "keyword": "action",
+                                      "name": "return_response",
+                                      "number": 25,
+                                      "provider": "workato_api_platform",
+                                      "uuid": "f07f687b-5942-4e34-af41-474a42b8a50b"
+                                    },
+                                    {
+                                      "as": "else_export_ng",
+                                      "block": {
+                                        "as": "return_response_export_denied",
+                                        "comment": "executor が ok でない（所有者検証の失敗など）: 固定文言の 403",
+                                        "extended_input_schema": [
+                                          {
+                                            "change_on_blur": true,
+                                            "control_type": "select",
+                                            "extends_schema": true,
+                                            "label": "Response",
+                                            "name": "http_status_code",
+                                            "pick_list": [
+                                              [
+                                                "200 - OK",
+                                                "200"
+                                              ],
+                                              [
+                                                "403 - Forbidden",
+                                                "403"
+                                              ],
+                                              [
+                                                "422 - Unprocessable Entity",
+                                                "422"
+                                              ]
+                                            ],
+                                            "type": "string"
+                                          },
+                                          {
+                                            "label": "Response body",
+                                            "name": "response",
+                                            "properties": {
+                                              "control_type": "text",
+                                              "label": "Message",
+                                              "name": "message",
+                                              "optional": false,
+                                              "type": "string"
+                                            },
+                                            "type": "object"
+                                          }
+                                        ],
+                                        "extended_output_schema": [
+                                          {
+                                            "change_on_blur": true,
+                                            "control_type": "select",
+                                            "extends_schema": true,
+                                            "label": "Response",
+                                            "name": "http_status_code",
+                                            "pick_list": [
+                                              [
+                                                "200 - OK",
+                                                "200"
+                                              ],
+                                              [
+                                                "403 - Forbidden",
+                                                "403"
+                                              ],
+                                              [
+                                                "422 - Unprocessable Entity",
+                                                "422"
+                                              ]
+                                            ],
+                                            "type": "string"
+                                          },
+                                          {
+                                            "label": "Response body",
+                                            "name": "response",
+                                            "properties": {
+                                              "control_type": "text",
+                                              "label": "Message",
+                                              "name": "message",
+                                              "optional": false,
+                                              "type": "string"
+                                            },
+                                            "type": "object"
+                                          }
+                                        ],
+                                        "input": {
+                                          "http_status_code": "403",
+                                          "response": {
+                                            "message": "permission denied or not found"
+                                          }
+                                        },
+                                        "keyword": "action",
+                                        "name": "return_response",
+                                        "number": 27,
+                                        "provider": "workato_api_platform",
+                                        "uuid": "9e9706c2-1e22-4a82-9c08-4ec89e6a2d40"
+                                      },
+                                      "extended_input_schema": null,
+                                      "extended_output_schema": null,
+                                      "input": {},
+                                      "keyword": "else",
+                                      "number": 26,
+                                      "skip": false,
+                                      "uuid": "1a8db469-977e-4192-b8fb-bcbd0153243d"
+                                    }
+                                  ],
+                                  "comment": "executor が ok=true かつ package_id を返した場合のみ 200（catch がフォールスルーしても else に倒れる）",
+                                  "extended_input_schema": null,
+                                  "extended_output_schema": null,
+                                  "input": {
+                                    "conditions": [
+                                      {
+                                        "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_export\",\"path\":[\"result\",\"ok\"]}')}",
+                                        "operand": "is_true",
+                                        "rhs": "",
+                                        "uuid": "812cfd80-9ea6-492b-8a54-5b9f57f7ccc5"
+                                      },
+                                      {
+                                        "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_export\",\"path\":[\"result\",\"package_id\"]}')}",
+                                        "operand": "present",
+                                        "rhs": "",
+                                        "uuid": "af5b47ed-ae77-49f9-ae83-0ed6a4cd85c5"
+                                      }
+                                    ],
+                                    "operand": "and",
+                                    "type": "compound"
+                                  },
+                                  "keyword": "if",
+                                  "number": 24,
+                                  "skip": false,
+                                  "uuid": "7d655df3-f9ff-4ed6-a3db-c57bc8a01399"
+                                },
+                                {
+                                  "as": "else_project_mismatch",
+                                  "block": {
+                                    "as": "return_response_422_project_mismatch",
+                                    "comment": "期待のプロジェクトとゲートが解決したプロジェクトが違う: 422 project_mismatch（固定コードのみ。実際の ID を返さない）",
+                                    "extended_input_schema": [
+                                      {
+                                        "change_on_blur": true,
+                                        "control_type": "select",
+                                        "extends_schema": true,
+                                        "label": "Response",
+                                        "name": "http_status_code",
+                                        "pick_list": [
+                                          [
+                                            "200 - OK",
+                                            "200"
+                                          ],
+                                          [
+                                            "403 - Forbidden",
+                                            "403"
+                                          ],
+                                          [
+                                            "422 - Unprocessable Entity",
+                                            "422"
+                                          ]
+                                        ],
+                                        "type": "string"
+                                      },
+                                      {
+                                        "label": "Response body",
+                                        "name": "response",
+                                        "properties": [
+                                          {
+                                            "control_type": "text",
+                                            "label": "Status",
+                                            "name": "status",
+                                            "optional": false,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "control_type": "text",
+                                            "label": "Reason",
+                                            "name": "reason",
+                                            "optional": true,
+                                            "type": "string"
+                                          }
+                                        ],
+                                        "type": "object"
+                                      }
+                                    ],
+                                    "extended_output_schema": [
+                                      {
+                                        "change_on_blur": true,
+                                        "control_type": "select",
+                                        "extends_schema": true,
+                                        "label": "Response",
+                                        "name": "http_status_code",
+                                        "pick_list": [
+                                          [
+                                            "200 - OK",
+                                            "200"
+                                          ],
+                                          [
+                                            "403 - Forbidden",
+                                            "403"
+                                          ],
+                                          [
+                                            "422 - Unprocessable Entity",
+                                            "422"
+                                          ]
+                                        ],
+                                        "type": "string"
+                                      },
+                                      {
+                                        "label": "Response body",
+                                        "name": "response",
+                                        "properties": [
+                                          {
+                                            "control_type": "text",
+                                            "label": "Status",
+                                            "name": "status",
+                                            "optional": false,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "control_type": "text",
+                                            "label": "Reason",
+                                            "name": "reason",
+                                            "optional": true,
+                                            "type": "string"
+                                          }
+                                        ],
+                                        "type": "object"
+                                      }
+                                    ],
+                                    "input": {
+                                      "http_status_code": "422",
+                                      "response": {
+                                        "reason": "project_mismatch",
+                                        "status": "rejected"
+                                      }
+                                    },
+                                    "keyword": "action",
+                                    "name": "return_response",
+                                    "number": 29,
+                                    "provider": "workato_api_platform",
+                                    "uuid": "01ae1ceb-5dac-4af3-ae19-45b0d6223ade"
+                                  },
+                                  "extended_input_schema": null,
+                                  "extended_output_schema": null,
+                                  "input": {},
+                                  "keyword": "else",
+                                  "number": 28,
+                                  "skip": false,
+                                  "uuid": "46170abf-c004-4f23-a720-9e867997bac7"
+                                }
+                              ],
+                              "comment": "要求に expected_project_id が無い、またはゲートが解決したプロジェクト（Authorize Folder の project_id）と一致する場合のみ、executor を呼ぶ。違えば 422 project_mismatch（マニフェスト・export を作らない）",
+                              "extended_input_schema": null,
+                              "extended_output_schema": null,
+                              "input": {
+                                "conditions": [
+                                  {
+                                    "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"expected_project_id\"]}')}",
+                                    "operand": "blank",
+                                    "rhs": "",
+                                    "uuid": "b7e20f7e-c21b-4229-a5f3-76a0683b598a"
+                                  },
+                                  {
+                                    "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"expected_project_id\"]}')}",
+                                    "operand": "equals_to",
+                                    "rhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_authorize\",\"path\":[\"result\",\"project_id\"]}')}",
+                                    "uuid": "be8b7de2-4dc7-4ec0-8697-ccdd18c1097e"
+                                  }
+                                ],
+                                "operand": "or",
+                                "type": "compound"
+                              },
+                              "keyword": "if",
+                              "number": 19,
+                              "skip": false,
+                              "uuid": "46aae0e7-04c8-489e-8f30-a9e19ab83458"
+                            },
+                            {
+                              "as": "else_authorize_denied",
+                              "block": {
+                                "as": "return_response_authorize_denied",
+                                "comment": "Authorize Folder が拒否: 固定文言の 403（権限なし・対象なしを区別しない）",
+                                "extended_input_schema": [
+                                  {
+                                    "change_on_blur": true,
+                                    "control_type": "select",
+                                    "extends_schema": true,
+                                    "label": "Response",
+                                    "name": "http_status_code",
+                                    "pick_list": [
+                                      [
+                                        "200 - OK",
+                                        "200"
+                                      ],
+                                      [
+                                        "403 - Forbidden",
+                                        "403"
+                                      ],
+                                      [
+                                        "422 - Unprocessable Entity",
+                                        "422"
+                                      ]
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "label": "Response body",
+                                    "name": "response",
+                                    "properties": {
+                                      "control_type": "text",
+                                      "label": "Message",
+                                      "name": "message",
+                                      "optional": false,
+                                      "type": "string"
+                                    },
+                                    "type": "object"
+                                  }
+                                ],
+                                "extended_output_schema": [
+                                  {
+                                    "change_on_blur": true,
+                                    "control_type": "select",
+                                    "extends_schema": true,
+                                    "label": "Response",
+                                    "name": "http_status_code",
+                                    "pick_list": [
+                                      [
+                                        "200 - OK",
+                                        "200"
+                                      ],
+                                      [
+                                        "403 - Forbidden",
+                                        "403"
+                                      ],
+                                      [
+                                        "422 - Unprocessable Entity",
+                                        "422"
+                                      ]
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "label": "Response body",
+                                    "name": "response",
+                                    "properties": {
+                                      "control_type": "text",
+                                      "label": "Message",
+                                      "name": "message",
+                                      "optional": false,
+                                      "type": "string"
+                                    },
+                                    "type": "object"
+                                  }
+                                ],
+                                "input": {
+                                  "http_status_code": "403",
+                                  "response": {
+                                    "message": "permission denied or not found"
+                                  }
+                                },
+                                "keyword": "action",
+                                "name": "return_response",
+                                "number": 31,
+                                "provider": "workato_api_platform",
+                                "uuid": "9cb7c300-73f0-453a-a78d-d3decf1d2b84"
+                              },
+                              "extended_input_schema": null,
+                              "extended_output_schema": null,
+                              "input": {},
+                              "keyword": "else",
+                              "number": 30,
+                              "skip": false,
+                              "uuid": "74e1ace8-f890-4c1a-825b-a6f0f8d2a524"
+                            }
+                          ],
+                          "comment": "Authorize Folder が allowed=true かつ project_id が非空の場合のみ先へ進む（fail closed）。以降のステップはすべてこの true 側にネスト",
+                          "extended_input_schema": null,
+                          "extended_output_schema": null,
+                          "input": {
+                            "conditions": [
+                              {
+                                "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_authorize\",\"path\":[\"result\",\"allowed\"]}')}",
+                                "operand": "is_true",
+                                "rhs": "",
+                                "uuid": "deca9e46-12ef-44bf-987b-aae93143a1f0"
+                              },
+                              {
+                                "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_authorize\",\"path\":[\"result\",\"project_id\"]}')}",
+                                "operand": "present",
+                                "rhs": "",
+                                "uuid": "f5ed8802-0c9c-497b-966f-87e513cf6dd6"
+                              }
+                            ],
+                            "operand": "and",
+                            "type": "compound"
+                          },
+                          "keyword": "if",
+                          "number": 18,
+                          "skip": false,
+                          "uuid": "89753599-4a38-4fc2-a04f-0fa6bba0885f"
+                        },
+                        {
+                          "as": "else_target_unverified",
+                          "block": {
+                            "as": "if_verify_workspace_mismatch",
+                            "block": [
+                              {
+                                "as": "return_response_422_verify_workspace_mismatch",
+                                "comment": "422 workspace_mismatch（固定コードのみ）",
+                                "extended_input_schema": [
+                                  {
+                                    "change_on_blur": true,
+                                    "control_type": "select",
+                                    "extends_schema": true,
+                                    "label": "Response",
+                                    "name": "http_status_code",
+                                    "pick_list": [
+                                      [
+                                        "200 - OK",
+                                        "200"
+                                      ],
+                                      [
+                                        "403 - Forbidden",
+                                        "403"
+                                      ],
+                                      [
+                                        "422 - Unprocessable Entity",
+                                        "422"
+                                      ]
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "label": "Response body",
+                                    "name": "response",
+                                    "properties": [
+                                      {
+                                        "control_type": "text",
+                                        "label": "Status",
+                                        "name": "status",
+                                        "optional": false,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "control_type": "text",
+                                        "label": "Reason",
+                                        "name": "reason",
+                                        "optional": true,
+                                        "type": "string"
+                                      }
+                                    ],
+                                    "type": "object"
+                                  }
+                                ],
+                                "extended_output_schema": [
+                                  {
+                                    "change_on_blur": true,
+                                    "control_type": "select",
+                                    "extends_schema": true,
+                                    "label": "Response",
+                                    "name": "http_status_code",
+                                    "pick_list": [
+                                      [
+                                        "200 - OK",
+                                        "200"
+                                      ],
+                                      [
+                                        "403 - Forbidden",
+                                        "403"
+                                      ],
+                                      [
+                                        "422 - Unprocessable Entity",
+                                        "422"
+                                      ]
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "label": "Response body",
+                                    "name": "response",
+                                    "properties": [
+                                      {
+                                        "control_type": "text",
+                                        "label": "Status",
+                                        "name": "status",
+                                        "optional": false,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "control_type": "text",
+                                        "label": "Reason",
+                                        "name": "reason",
+                                        "optional": true,
+                                        "type": "string"
+                                      }
+                                    ],
+                                    "type": "object"
+                                  }
+                                ],
+                                "input": {
+                                  "http_status_code": "422",
+                                  "response": {
+                                    "reason": "workspace_mismatch",
+                                    "status": "rejected"
+                                  }
+                                },
+                                "keyword": "action",
+                                "name": "return_response",
+                                "number": 34,
+                                "provider": "workato_api_platform",
+                                "uuid": "1452f3a7-13a5-4de8-880b-5f2560e43547"
+                              },
+                              {
+                                "as": "else_verify_not_workspace_mismatch",
+                                "block": {
+                                  "as": "if_verify_unsupported_target",
+                                  "block": [
+                                    {
+                                      "as": "return_response_422_verify_unsupported_target",
+                                      "comment": "422 unsupported_target（固定コードのみ）",
+                                      "extended_input_schema": [
+                                        {
+                                          "change_on_blur": true,
+                                          "control_type": "select",
+                                          "extends_schema": true,
+                                          "label": "Response",
+                                          "name": "http_status_code",
+                                          "pick_list": [
+                                            [
+                                              "200 - OK",
+                                              "200"
+                                            ],
+                                            [
+                                              "403 - Forbidden",
+                                              "403"
+                                            ],
+                                            [
+                                              "422 - Unprocessable Entity",
+                                              "422"
+                                            ]
+                                          ],
+                                          "type": "string"
+                                        },
+                                        {
+                                          "label": "Response body",
+                                          "name": "response",
+                                          "properties": [
+                                            {
+                                              "control_type": "text",
+                                              "label": "Status",
+                                              "name": "status",
+                                              "optional": false,
+                                              "type": "string"
+                                            },
+                                            {
+                                              "control_type": "text",
+                                              "label": "Reason",
+                                              "name": "reason",
+                                              "optional": true,
+                                              "type": "string"
+                                            }
+                                          ],
+                                          "type": "object"
+                                        }
+                                      ],
+                                      "extended_output_schema": [
+                                        {
+                                          "change_on_blur": true,
+                                          "control_type": "select",
+                                          "extends_schema": true,
+                                          "label": "Response",
+                                          "name": "http_status_code",
+                                          "pick_list": [
+                                            [
+                                              "200 - OK",
+                                              "200"
+                                            ],
+                                            [
+                                              "403 - Forbidden",
+                                              "403"
+                                            ],
+                                            [
+                                              "422 - Unprocessable Entity",
+                                              "422"
+                                            ]
+                                          ],
+                                          "type": "string"
+                                        },
+                                        {
+                                          "label": "Response body",
+                                          "name": "response",
+                                          "properties": [
+                                            {
+                                              "control_type": "text",
+                                              "label": "Status",
+                                              "name": "status",
+                                              "optional": false,
+                                              "type": "string"
+                                            },
+                                            {
+                                              "control_type": "text",
+                                              "label": "Reason",
+                                              "name": "reason",
+                                              "optional": true,
+                                              "type": "string"
+                                            }
+                                          ],
+                                          "type": "object"
+                                        }
+                                      ],
+                                      "input": {
+                                        "http_status_code": "422",
+                                        "response": {
+                                          "reason": "unsupported_target",
+                                          "status": "rejected"
+                                        }
+                                      },
+                                      "keyword": "action",
+                                      "name": "return_response",
+                                      "number": 37,
+                                      "provider": "workato_api_platform",
+                                      "uuid": "5cda5c68-dd87-4cb3-a256-0553d2b0a542"
+                                    },
+                                    {
+                                      "as": "else_verify_not_unsupported_target",
+                                      "block": {
+                                        "as": "if_verify_invalid_input",
+                                        "block": [
+                                          {
+                                            "as": "return_response_422_verify_invalid_input",
+                                            "comment": "422 invalid_input（固定コードのみ）",
+                                            "extended_input_schema": [
+                                              {
+                                                "change_on_blur": true,
+                                                "control_type": "select",
+                                                "extends_schema": true,
+                                                "label": "Response",
+                                                "name": "http_status_code",
+                                                "pick_list": [
+                                                  [
+                                                    "200 - OK",
+                                                    "200"
+                                                  ],
+                                                  [
+                                                    "403 - Forbidden",
+                                                    "403"
+                                                  ],
+                                                  [
+                                                    "422 - Unprocessable Entity",
+                                                    "422"
+                                                  ]
+                                                ],
+                                                "type": "string"
+                                              },
+                                              {
+                                                "label": "Response body",
+                                                "name": "response",
+                                                "properties": [
+                                                  {
+                                                    "control_type": "text",
+                                                    "label": "Status",
+                                                    "name": "status",
+                                                    "optional": false,
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "control_type": "text",
+                                                    "label": "Reason",
+                                                    "name": "reason",
+                                                    "optional": true,
+                                                    "type": "string"
+                                                  }
+                                                ],
+                                                "type": "object"
+                                              }
+                                            ],
+                                            "extended_output_schema": [
+                                              {
+                                                "change_on_blur": true,
+                                                "control_type": "select",
+                                                "extends_schema": true,
+                                                "label": "Response",
+                                                "name": "http_status_code",
+                                                "pick_list": [
+                                                  [
+                                                    "200 - OK",
+                                                    "200"
+                                                  ],
+                                                  [
+                                                    "403 - Forbidden",
+                                                    "403"
+                                                  ],
+                                                  [
+                                                    "422 - Unprocessable Entity",
+                                                    "422"
+                                                  ]
+                                                ],
+                                                "type": "string"
+                                              },
+                                              {
+                                                "label": "Response body",
+                                                "name": "response",
+                                                "properties": [
+                                                  {
+                                                    "control_type": "text",
+                                                    "label": "Status",
+                                                    "name": "status",
+                                                    "optional": false,
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "control_type": "text",
+                                                    "label": "Reason",
+                                                    "name": "reason",
+                                                    "optional": true,
+                                                    "type": "string"
+                                                  }
+                                                ],
+                                                "type": "object"
+                                              }
+                                            ],
+                                            "input": {
+                                              "http_status_code": "422",
+                                              "response": {
+                                                "reason": "invalid_input",
+                                                "status": "rejected"
+                                              }
+                                            },
+                                            "keyword": "action",
+                                            "name": "return_response",
+                                            "number": 40,
+                                            "provider": "workato_api_platform",
+                                            "uuid": "d14acfaa-ccc4-4cc7-be1a-07116ea8de44"
+                                          },
+                                          {
+                                            "as": "else_verify_not_invalid_input",
+                                            "block": {
+                                              "as": "return_response_verify_denied",
+                                              "comment": "verify_target の拒否（forbidden・理由が空・未知）: 固定文言の 403（トークン・ゲートの確認の失敗を区別しない）",
+                                              "extended_input_schema": [
+                                                {
+                                                  "change_on_blur": true,
+                                                  "control_type": "select",
+                                                  "extends_schema": true,
+                                                  "label": "Response",
+                                                  "name": "http_status_code",
+                                                  "pick_list": [
+                                                    [
+                                                      "200 - OK",
+                                                      "200"
+                                                    ],
+                                                    [
+                                                      "403 - Forbidden",
+                                                      "403"
+                                                    ],
+                                                    [
+                                                      "422 - Unprocessable Entity",
+                                                      "422"
+                                                    ]
+                                                  ],
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "label": "Response body",
+                                                  "name": "response",
+                                                  "properties": {
+                                                    "control_type": "text",
+                                                    "label": "Message",
+                                                    "name": "message",
+                                                    "optional": false,
+                                                    "type": "string"
+                                                  },
+                                                  "type": "object"
+                                                }
+                                              ],
+                                              "extended_output_schema": [
+                                                {
+                                                  "change_on_blur": true,
+                                                  "control_type": "select",
+                                                  "extends_schema": true,
+                                                  "label": "Response",
+                                                  "name": "http_status_code",
+                                                  "pick_list": [
+                                                    [
+                                                      "200 - OK",
+                                                      "200"
+                                                    ],
+                                                    [
+                                                      "403 - Forbidden",
+                                                      "403"
+                                                    ],
+                                                    [
+                                                      "422 - Unprocessable Entity",
+                                                      "422"
+                                                    ]
+                                                  ],
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "label": "Response body",
+                                                  "name": "response",
+                                                  "properties": {
+                                                    "control_type": "text",
+                                                    "label": "Message",
+                                                    "name": "message",
+                                                    "optional": false,
+                                                    "type": "string"
+                                                  },
+                                                  "type": "object"
+                                                }
+                                              ],
+                                              "input": {
+                                                "http_status_code": "403",
+                                                "response": {
+                                                  "message": "permission denied or not found"
+                                                }
+                                              },
+                                              "keyword": "action",
+                                              "name": "return_response",
+                                              "number": 42,
+                                              "provider": "workato_api_platform",
+                                              "uuid": "3acb3b71-2e9f-432e-a220-9f9bb7108610"
+                                            },
+                                            "extended_input_schema": null,
+                                            "extended_output_schema": null,
+                                            "input": {},
+                                            "keyword": "else",
+                                            "number": 41,
+                                            "skip": false,
+                                            "uuid": "6eb46485-5ed0-469f-8d5d-9847b3ac556f"
+                                          }
+                                        ],
+                                        "comment": "verify_target の reason が invalid_input なら 422 invalid_input（固定コード。実際の ID・team_name は返さない）",
+                                        "extended_input_schema": null,
+                                        "extended_output_schema": null,
+                                        "input": {
+                                          "conditions": {
+                                            "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_privileged__connector_2100034583_1794549938\",\"line\":\"verify_target\",\"path\":[\"reason\"]}')}",
+                                            "operand": "equals_to",
+                                            "rhs": "invalid_input",
+                                            "uuid": "21865d2a-fd1a-45d3-8a61-aa05682b346d"
+                                          },
+                                          "operand": "and",
+                                          "type": "compound"
+                                        },
+                                        "keyword": "if",
+                                        "number": 39,
+                                        "skip": false,
+                                        "uuid": "75a1fd72-7824-4d07-b9f0-3b08bd8b8c01"
+                                      },
+                                      "extended_input_schema": null,
+                                      "extended_output_schema": null,
+                                      "input": {},
+                                      "keyword": "else",
+                                      "number": 38,
+                                      "skip": false,
+                                      "uuid": "5406f412-b8f5-4134-8fa6-a8f85c4ee8b0"
+                                    }
+                                  ],
+                                  "comment": "verify_target の reason が unsupported_target なら 422 unsupported_target（固定コード。実際の ID・team_name は返さない）",
+                                  "extended_input_schema": null,
+                                  "extended_output_schema": null,
+                                  "input": {
+                                    "conditions": {
+                                      "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_privileged__connector_2100034583_1794549938\",\"line\":\"verify_target\",\"path\":[\"reason\"]}')}",
+                                      "operand": "equals_to",
+                                      "rhs": "unsupported_target",
+                                      "uuid": "0200f8d5-6dfb-4ddf-aa24-6ea81f50cd68"
+                                    },
+                                    "operand": "and",
+                                    "type": "compound"
+                                  },
+                                  "keyword": "if",
+                                  "number": 36,
+                                  "skip": false,
+                                  "uuid": "f343a3c1-57b4-40a1-9f0d-8585a40d5ff6"
+                                },
+                                "extended_input_schema": null,
+                                "extended_output_schema": null,
+                                "input": {},
+                                "keyword": "else",
+                                "number": 35,
+                                "skip": false,
+                                "uuid": "3cdbdbaa-ee96-4d0d-9c6d-646bdccdbe82"
+                              }
+                            ],
+                            "comment": "verify_target の reason が workspace_mismatch なら 422 workspace_mismatch（固定コード。実際の ID・team_name は返さない）",
+                            "extended_input_schema": null,
+                            "extended_output_schema": null,
+                            "input": {
+                              "conditions": {
+                                "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_privileged__connector_2100034583_1794549938\",\"line\":\"verify_target\",\"path\":[\"reason\"]}')}",
+                                "operand": "equals_to",
+                                "rhs": "workspace_mismatch",
+                                "uuid": "5a753229-ed27-425f-bc02-5d3643e62f81"
+                              },
+                              "operand": "and",
+                              "type": "compound"
+                            },
+                            "keyword": "if",
+                            "number": 33,
+                            "skip": false,
+                            "uuid": "30575c37-0d1b-45f3-990c-be760d7dd427"
+                          },
+                          "extended_input_schema": null,
+                          "extended_output_schema": null,
+                          "input": {},
+                          "keyword": "else",
+                          "number": 32,
+                          "skip": false,
+                          "uuid": "4f5f0865-0eb2-4bfe-b01f-d4e6735af03d"
+                        }
+                      ],
+                      "comment": "verify_target が ok で、workspace_id がある場合のみ先へ進む（fail closed）",
+                      "extended_input_schema": null,
+                      "extended_output_schema": null,
+                      "input": {
+                        "conditions": [
+                          {
+                            "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_privileged__connector_2100034583_1794549938\",\"line\":\"verify_target\",\"path\":[\"ok\"]}')}",
+                            "operand": "is_true",
+                            "rhs": "",
+                            "uuid": "d70ca2d6-5855-491e-bf04-5b9b6a976812"
+                          },
+                          {
+                            "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_privileged__connector_2100034583_1794549938\",\"line\":\"verify_target\",\"path\":[\"workspace_id\"]}')}",
+                            "operand": "present",
+                            "rhs": "",
+                            "uuid": "87cda4c3-709c-419b-b294-dedb5b8a70ff"
+                          }
+                        ],
+                        "operand": "and",
+                        "type": "compound"
+                      },
+                      "keyword": "if",
+                      "number": 13,
+                      "skip": false,
+                      "uuid": "527132ba-21f2-41a1-9874-c529b4fb160b"
+                    },
+                    {
+                      "as": "else_target_unresolved",
+                      "block": {
+                        "as": "if_target_refused",
+                        "block": [
+                          {
+                            "as": "return_response_422_target_unresolved",
+                            "comment": "対象が接続のリストに無い: 422 unsupported_target（固定コードのみ）",
+                            "extended_input_schema": [
+                              {
+                                "change_on_blur": true,
+                                "control_type": "select",
+                                "extends_schema": true,
+                                "label": "Response",
+                                "name": "http_status_code",
+                                "pick_list": [
+                                  [
+                                    "200 - OK",
+                                    "200"
+                                  ],
+                                  [
+                                    "403 - Forbidden",
+                                    "403"
+                                  ],
+                                  [
+                                    "422 - Unprocessable Entity",
+                                    "422"
+                                  ]
+                                ],
+                                "type": "string"
+                              },
+                              {
+                                "label": "Response body",
+                                "name": "response",
+                                "properties": [
+                                  {
+                                    "control_type": "text",
+                                    "label": "Status",
+                                    "name": "status",
+                                    "optional": false,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "control_type": "text",
+                                    "label": "Reason",
+                                    "name": "reason",
+                                    "optional": true,
+                                    "type": "string"
+                                  }
+                                ],
+                                "type": "object"
+                              }
+                            ],
+                            "extended_output_schema": [
+                              {
+                                "change_on_blur": true,
+                                "control_type": "select",
+                                "extends_schema": true,
+                                "label": "Response",
+                                "name": "http_status_code",
+                                "pick_list": [
+                                  [
+                                    "200 - OK",
+                                    "200"
+                                  ],
+                                  [
+                                    "403 - Forbidden",
+                                    "403"
+                                  ],
+                                  [
+                                    "422 - Unprocessable Entity",
+                                    "422"
+                                  ]
+                                ],
+                                "type": "string"
+                              },
+                              {
+                                "label": "Response body",
+                                "name": "response",
+                                "properties": [
+                                  {
+                                    "control_type": "text",
+                                    "label": "Status",
+                                    "name": "status",
+                                    "optional": false,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "control_type": "text",
+                                    "label": "Reason",
+                                    "name": "reason",
+                                    "optional": true,
+                                    "type": "string"
+                                  }
+                                ],
+                                "type": "object"
+                              }
+                            ],
+                            "input": {
+                              "http_status_code": "422",
+                              "response": {
+                                "reason": "unsupported_target",
+                                "status": "rejected"
+                              }
+                            },
+                            "keyword": "action",
+                            "name": "return_response",
+                            "number": 45,
+                            "provider": "workato_api_platform",
+                            "uuid": "5ead3e2c-6e05-41df-857e-11850845f88b"
+                          },
+                          {
+                            "as": "else_target_not_answered",
+                            "block": {
+                              "as": "return_response_target_unresolved_denied",
+                              "comment": "resolve_target の答えが無い・不完全: 固定文言の 403（fail closed）",
+                              "extended_input_schema": [
+                                {
+                                  "change_on_blur": true,
+                                  "control_type": "select",
+                                  "extends_schema": true,
+                                  "label": "Response",
+                                  "name": "http_status_code",
+                                  "pick_list": [
+                                    [
+                                      "200 - OK",
+                                      "200"
+                                    ],
+                                    [
+                                      "403 - Forbidden",
+                                      "403"
+                                    ],
+                                    [
+                                      "422 - Unprocessable Entity",
+                                      "422"
+                                    ]
+                                  ],
+                                  "type": "string"
+                                },
+                                {
+                                  "label": "Response body",
+                                  "name": "response",
+                                  "properties": {
+                                    "control_type": "text",
+                                    "label": "Message",
+                                    "name": "message",
+                                    "optional": false,
+                                    "type": "string"
+                                  },
+                                  "type": "object"
+                                }
+                              ],
+                              "extended_output_schema": [
+                                {
+                                  "change_on_blur": true,
+                                  "control_type": "select",
+                                  "extends_schema": true,
+                                  "label": "Response",
+                                  "name": "http_status_code",
+                                  "pick_list": [
+                                    [
+                                      "200 - OK",
+                                      "200"
+                                    ],
+                                    [
+                                      "403 - Forbidden",
+                                      "403"
+                                    ],
+                                    [
+                                      "422 - Unprocessable Entity",
+                                      "422"
+                                    ]
+                                  ],
+                                  "type": "string"
+                                },
+                                {
+                                  "label": "Response body",
+                                  "name": "response",
+                                  "properties": {
+                                    "control_type": "text",
+                                    "label": "Message",
+                                    "name": "message",
+                                    "optional": false,
+                                    "type": "string"
+                                  },
+                                  "type": "object"
+                                }
+                              ],
+                              "input": {
+                                "http_status_code": "403",
+                                "response": {
+                                  "message": "permission denied or not found"
+                                }
+                              },
+                              "keyword": "action",
+                              "name": "return_response",
+                              "number": 47,
+                              "provider": "workato_api_platform",
+                              "uuid": "b1a72c3b-8963-487b-8ee2-1f60b39bcd75"
+                            },
+                            "extended_input_schema": null,
+                            "extended_output_schema": null,
+                            "input": {},
+                            "keyword": "else",
+                            "number": 46,
+                            "skip": false,
+                            "uuid": "1176e6e6-8e78-4b62-b1e8-1900890afa44"
+                          }
+                        ],
+                        "comment": "resolve_target が ok=false と答えた（対象が接続のリストに無い）場合のみ 422。答えが無い（例外）・ok が空・ok なのに target が空は、固定の 403",
+                        "extended_input_schema": null,
+                        "extended_output_schema": null,
+                        "input": {
+                          "conditions": {
+                            "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_privileged__connector_2100034583_1794549938\",\"line\":\"resolve_target\",\"path\":[\"ok\"]}')}",
+                            "operand": "equals_to",
+                            "rhs": "false",
+                            "uuid": "8985869a-a808-4894-b6bc-4beac154c610"
+                          },
+                          "operand": "and",
+                          "type": "compound"
+                        },
+                        "keyword": "if",
+                        "number": 44,
+                        "skip": false,
+                        "uuid": "211dbc5f-58a9-40c1-b231-5a2e9bdeb5ce"
+                      },
+                      "extended_input_schema": null,
+                      "extended_output_schema": null,
+                      "input": {},
+                      "keyword": "else",
+                      "number": 43,
+                      "skip": false,
+                      "uuid": "a527a577-5bf3-47d6-9fae-dd0d16b9e9d6"
+                    }
+                  ],
+                  "comment": "resolve_target が ok で、target が非空の場合のみ先へ進む（fail closed）",
+                  "extended_input_schema": null,
+                  "extended_output_schema": null,
+                  "input": {
+                    "conditions": [
+                      {
+                        "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_privileged__connector_2100034583_1794549938\",\"line\":\"resolve_target\",\"path\":[\"ok\"]}')}",
+                        "operand": "is_true",
+                        "rhs": "",
+                        "uuid": "756004b7-6be8-4596-8f95-e4708f3cb312"
+                      },
+                      {
+                        "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_privileged__connector_2100034583_1794549938\",\"line\":\"resolve_target\",\"path\":[\"target\"]}')}",
+                        "operand": "present",
+                        "rhs": "",
+                        "uuid": "27c0e8a6-7e3a-4292-b0a7-3d64894e70da"
+                      }
+                    ],
+                    "operand": "and",
+                    "type": "compound"
+                  },
+                  "keyword": "if",
+                  "number": 8,
+                  "skip": false,
+                  "uuid": "bc8623cb-c5c1-4296-87f9-a25d28780922"
+                },
+                {
+                  "as": "else_expected_project_valid",
+                  "block": {
+                    "as": "return_response_422_invalid_expected_project",
+                    "comment": "expected_project_id が正の整数でない: 422 invalid_input",
+                    "extended_input_schema": [
+                      {
+                        "change_on_blur": true,
+                        "control_type": "select",
+                        "extends_schema": true,
+                        "label": "Response",
+                        "name": "http_status_code",
+                        "pick_list": [
+                          [
+                            "200 - OK",
+                            "200"
+                          ],
+                          [
+                            "403 - Forbidden",
+                            "403"
+                          ],
+                          [
+                            "422 - Unprocessable Entity",
+                            "422"
+                          ]
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "label": "Response body",
+                        "name": "response",
+                        "properties": [
+                          {
+                            "control_type": "text",
+                            "label": "Status",
+                            "name": "status",
+                            "optional": false,
+                            "type": "string"
+                          },
+                          {
+                            "control_type": "text",
+                            "label": "Reason",
+                            "name": "reason",
+                            "optional": true,
+                            "type": "string"
+                          }
+                        ],
+                        "type": "object"
+                      }
+                    ],
+                    "extended_output_schema": [
+                      {
+                        "change_on_blur": true,
+                        "control_type": "select",
+                        "extends_schema": true,
+                        "label": "Response",
+                        "name": "http_status_code",
+                        "pick_list": [
+                          [
+                            "200 - OK",
+                            "200"
+                          ],
+                          [
+                            "403 - Forbidden",
+                            "403"
+                          ],
+                          [
+                            "422 - Unprocessable Entity",
+                            "422"
+                          ]
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "label": "Response body",
+                        "name": "response",
+                        "properties": [
+                          {
+                            "control_type": "text",
+                            "label": "Status",
+                            "name": "status",
+                            "optional": false,
+                            "type": "string"
+                          },
+                          {
+                            "control_type": "text",
+                            "label": "Reason",
+                            "name": "reason",
+                            "optional": true,
+                            "type": "string"
+                          }
+                        ],
+                        "type": "object"
+                      }
+                    ],
+                    "input": {
+                      "http_status_code": "422",
+                      "response": {
+                        "reason": "invalid_input",
+                        "status": "rejected"
+                      }
+                    },
+                    "keyword": "action",
+                    "name": "return_response",
+                    "number": 49,
+                    "provider": "workato_api_platform",
+                    "uuid": "8826f81a-4ea1-41e0-b0b3-b1efa66b435d"
+                  },
+                  "extended_input_schema": null,
+                  "extended_output_schema": null,
+                  "input": {},
+                  "keyword": "else",
+                  "number": 48,
+                  "skip": false,
+                  "uuid": "8fe920f1-024a-4fd5-a826-78ff445bb077"
+                }
+              ],
+              "comment": "expected_project_id は任意。あるなら正の整数であること（無い＝空は通す）",
+              "extended_input_schema": null,
+              "extended_output_schema": null,
+              "input": {
+                "conditions": [
+                  {
+                    "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"expected_project_id\"]}')}",
+                    "operand": "blank",
+                    "rhs": "",
+                    "uuid": "a2014c66-0644-4f91-ada4-a852338c1721"
+                  },
+                  {
+                    "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"expected_project_id\"]}')}",
+                    "operand": "greater_than",
+                    "rhs": "0",
+                    "uuid": "0f992aab-5fb0-4449-9b32-3610987e2b92"
+                  }
+                ],
+                "operand": "or",
+                "type": "compound"
+              },
+              "keyword": "if",
+              "number": 3,
+              "skip": false,
+              "uuid": "ae78f127-4f29-41ef-80b6-030ccfa10047"
+            },
+            {
+              "as": "else_ids_valid",
+              "block": {
+                "as": "return_response_422_invalid_input",
+                "comment": "ID が正の整数でない: 422 invalid_input（固定コードのみ）",
+                "extended_input_schema": [
+                  {
+                    "change_on_blur": true,
+                    "control_type": "select",
+                    "extends_schema": true,
+                    "label": "Response",
+                    "name": "http_status_code",
+                    "pick_list": [
+                      [
+                        "200 - OK",
+                        "200"
+                      ],
+                      [
+                        "403 - Forbidden",
+                        "403"
+                      ],
+                      [
+                        "422 - Unprocessable Entity",
+                        "422"
+                      ]
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "label": "Response body",
+                    "name": "response",
+                    "properties": [
+                      {
+                        "control_type": "text",
+                        "label": "Status",
+                        "name": "status",
+                        "optional": false,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "label": "Reason",
+                        "name": "reason",
+                        "optional": true,
+                        "type": "string"
+                      }
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "extended_output_schema": [
+                  {
+                    "change_on_blur": true,
+                    "control_type": "select",
+                    "extends_schema": true,
+                    "label": "Response",
+                    "name": "http_status_code",
+                    "pick_list": [
+                      [
+                        "200 - OK",
+                        "200"
+                      ],
+                      [
+                        "403 - Forbidden",
+                        "403"
+                      ],
+                      [
+                        "422 - Unprocessable Entity",
+                        "422"
+                      ]
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "label": "Response body",
+                    "name": "response",
+                    "properties": [
+                      {
+                        "control_type": "text",
+                        "label": "Status",
+                        "name": "status",
+                        "optional": false,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "label": "Reason",
+                        "name": "reason",
+                        "optional": true,
+                        "type": "string"
+                      }
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "input": {
+                  "http_status_code": "422",
+                  "response": {
+                    "reason": "invalid_input",
+                    "status": "rejected"
+                  }
+                },
+                "keyword": "action",
+                "name": "return_response",
+                "number": 51,
+                "provider": "workato_api_platform",
+                "uuid": "02042fa0-6b4f-4975-bf76-b7a9c087100e"
+              },
+              "extended_input_schema": null,
+              "extended_output_schema": null,
+              "input": {},
+              "keyword": "else",
+              "number": 50,
+              "skip": false,
+              "uuid": "88ad9b43-d440-4c3f-a6da-f6b581ee877a"
+            }
+          ],
+          "comment": "必須の ID（expected_workspace_id・folder_id）が正の整数であること。違えば何も実行しない",
+          "extended_input_schema": null,
+          "extended_output_schema": null,
+          "input": {
+            "conditions": [
+              {
+                "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"expected_workspace_id\"]}')}",
+                "operand": "greater_than",
+                "rhs": "0",
+                "uuid": "676e7ecf-3324-49ab-8499-8e9db0ca7afd"
+              },
+              {
+                "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"folder_id\"]}')}",
+                "operand": "greater_than",
+                "rhs": "0",
+                "uuid": "dddf88dc-dc4b-4d18-84f0-51119b9cda04"
+              }
+            ],
+            "operand": "and",
+            "type": "compound"
+          },
+          "keyword": "if",
+          "number": 2,
+          "skip": false,
+          "uuid": "f46be594-a1d1-4ae5-b373-6a3ccfb41ee8"
+        },
+        {
+          "as": "else_target_shape",
+          "block": {
+            "as": "return_response_422_target_shape",
+            "comment": "workspace・environment が空・`|` を含む・64 文字を超える: 422 unsupported_target（固定コードのみ。入力の値を返さない）",
+            "extended_input_schema": [
+              {
+                "change_on_blur": true,
+                "control_type": "select",
+                "extends_schema": true,
+                "label": "Response",
+                "name": "http_status_code",
+                "pick_list": [
+                  [
+                    "200 - OK",
+                    "200"
+                  ],
+                  [
+                    "403 - Forbidden",
+                    "403"
+                  ],
+                  [
+                    "422 - Unprocessable Entity",
+                    "422"
+                  ]
+                ],
+                "type": "string"
+              },
+              {
+                "label": "Response body",
+                "name": "response",
+                "properties": [
+                  {
+                    "control_type": "text",
+                    "label": "Status",
+                    "name": "status",
+                    "optional": false,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "label": "Reason",
+                    "name": "reason",
+                    "optional": true,
+                    "type": "string"
+                  }
+                ],
+                "type": "object"
+              }
+            ],
+            "extended_output_schema": [
+              {
+                "change_on_blur": true,
+                "control_type": "select",
+                "extends_schema": true,
+                "label": "Response",
+                "name": "http_status_code",
+                "pick_list": [
+                  [
+                    "200 - OK",
+                    "200"
+                  ],
+                  [
+                    "403 - Forbidden",
+                    "403"
+                  ],
+                  [
+                    "422 - Unprocessable Entity",
+                    "422"
+                  ]
+                ],
+                "type": "string"
+              },
+              {
+                "label": "Response body",
+                "name": "response",
+                "properties": [
+                  {
+                    "control_type": "text",
+                    "label": "Status",
+                    "name": "status",
+                    "optional": false,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "label": "Reason",
+                    "name": "reason",
+                    "optional": true,
+                    "type": "string"
+                  }
+                ],
+                "type": "object"
+              }
+            ],
+            "input": {
+              "http_status_code": "422",
+              "response": {
+                "reason": "unsupported_target",
+                "status": "rejected"
+              }
+            },
+            "keyword": "action",
+            "name": "return_response",
+            "number": 53,
+            "provider": "workato_api_platform",
+            "uuid": "2ac00c70-9116-403c-930f-c54691220f5d"
+          },
+          "extended_input_schema": null,
+          "extended_output_schema": null,
+          "input": {},
+          "keyword": "else",
+          "number": 52,
+          "skip": false,
+          "uuid": "e4184682-a3a9-41d2-b4b2-43f0f49710bd"
+        }
+      ],
+      "comment": "workspace・environment の形（空でない・`|` を含まない・64 文字以下）。空を通すと resolve_target が既定の対象で補ってしまうので、ここで拒否する。環境の語彙（dev・test・prod）はレシピに置かない（resolve_target のリストとの完全一致と verify_target が見る）。どのコネクタのステップも、この確認が済むまで動かない",
+      "extended_input_schema": null,
+      "extended_output_schema": null,
+      "input": {
+        "conditions": [
+          {
+            "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"workspace\"]}')}",
+            "operand": "present",
+            "rhs": "",
+            "uuid": "1c269fc5-4ae8-4b98-b099-5085f4347c13"
+          },
+          {
+            "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"environment\"]}')}",
+            "operand": "present",
+            "rhs": "",
+            "uuid": "4d39b873-a4b4-43c5-9b1f-2ebe078fd1ed"
+          },
+          {
+            "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"workspace\"]}')}",
+            "operand": "not_contains",
+            "rhs": "|",
+            "uuid": "df99b5bc-17bd-4caa-ba86-10820e6b3a47"
+          },
+          {
+            "lhs": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"environment\"]}')}",
+            "operand": "not_contains",
+            "rhs": "|",
+            "uuid": "3a8b37ae-fda6-4fdb-8b83-146e78867c2f"
+          },
+          {
+            "lhs": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"workspace\"]}').to_s.length",
+            "operand": "less_than",
+            "rhs": "65",
+            "uuid": "685f0113-deeb-4599-a720-23cf6cd8789a"
+          },
+          {
+            "lhs": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"environment\"]}').to_s.length",
+            "operand": "less_than",
+            "rhs": "65",
+            "uuid": "3fc53e1a-b811-4055-9fdd-d1b6f985e4c3"
+          }
+        ],
+        "operand": "and",
+        "type": "compound"
+      },
+      "keyword": "if",
+      "number": 1,
+      "skip": false,
+      "uuid": "6869e39c-435e-403b-bfb3-af06e747d87a"
+    },
+    "comment": "Define the request and response parameters for this API endpoint（POST。JSON 本文で workspace・environment・expected_workspace_id・folder_id と、任意の expected_project_id を受ける）",
+    "dynamicPickListSelection": {
+      "response.responses.0.http_status_code": "200 - OK",
+      "response.responses.1.http_status_code": "403 - Forbidden",
+      "response.responses.2.http_status_code": "422 - Unprocessable Entity"
+    },
+    "extended_output_schema": [
+      {
+        "label": "Context",
+        "name": "context",
+        "properties": [
+          {
+            "control_type": "text",
+            "label": "Calling IP address",
+            "name": "calling_ip",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "label": "Access profile",
+            "name": "access_profile",
+            "properties": [
+              {
+                "control_type": "integer",
+                "label": "Access profile ID",
+                "name": "id",
+                "optional": true,
+                "parse_output": "integer_conversion",
+                "type": "integer"
+              },
+              {
+                "control_type": "text",
+                "label": "Access profile name",
+                "name": "name",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "label": "Access profile authentication type",
+                "name": "type",
+                "optional": true,
+                "type": "string"
+              }
+            ],
+            "type": "object"
+          },
+          {
+            "label": "API client",
+            "name": "client",
+            "properties": [
+              {
+                "control_type": "text",
+                "label": "API client ID",
+                "name": "id",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "label": "API client name",
+                "name": "name",
+                "optional": true,
+                "type": "string"
+              }
+            ],
+            "type": "object"
+          },
+          {
+            "label": "JWT claims",
+            "name": "jwt_payload",
+            "properties": [
+              {
+                "control_type": "integer",
+                "label": "Issued At",
+                "name": "iat",
+                "optional": true,
+                "parse_output": "date_time_conversion",
+                "render_input": "date_time_conversion",
+                "type": "date_time"
+              },
+              {
+                "control_type": "integer",
+                "label": "Not Before",
+                "name": "nbf",
+                "optional": true,
+                "parse_output": "date_time_conversion",
+                "render_input": "date_time_conversion",
+                "type": "date_time"
+              },
+              {
+                "control_type": "integer",
+                "label": "Expiration Time",
+                "name": "exp",
+                "optional": true,
+                "parse_output": "date_time_conversion",
+                "render_input": "date_time_conversion",
+                "type": "date_time"
+              },
+              {
+                "control_type": "text",
+                "label": "Audience",
+                "name": "aud",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "label": "JWT ID",
+                "name": "jti",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "label": "Issuer",
+                "name": "iss",
+                "optional": true,
+                "type": "string"
+              }
+            ],
+            "type": "object"
+          },
+          {
+            "label": "Token introspection",
+            "name": "introspect",
+            "properties": {
+              "label": "Response Body",
+              "name": "payload",
+              "properties": [
+                {
+                  "control_type": "checkbox",
+                  "label": "Active",
+                  "name": "active",
+                  "optional": true,
+                  "parse_output": "boolean_conversion",
+                  "render_input": "boolean_conversion",
+                  "toggle_field": {
+                    "control_type": "text",
+                    "label": "Active",
+                    "name": "active",
+                    "optional": true,
+                    "toggle_hint": "Use custom value",
+                    "type": "boolean"
+                  },
+                  "toggle_hint": "Select from option list",
+                  "type": "boolean"
+                },
+                {
+                  "control_type": "text",
+                  "label": "Scope",
+                  "name": "scope",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "label": "Client ID",
+                  "name": "client_id",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "label": "Username",
+                  "name": "username",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "label": "Token type",
+                  "name": "token_type",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "control_type": "text",
+                  "label": "Exp",
+                  "name": "exp",
+                  "optional": true,
+                  "type": "string"
+                }
+              ],
+              "type": "object"
+            },
+            "type": "object"
+          },
+          {
+            "label": "Request headers",
+            "name": "headers",
+            "properties": {
+              "control_type": "text",
+              "label": "Authorization",
+              "name": "Authorization",
+              "optional": true,
+              "type": "string"
+            },
+            "type": "object"
+          }
+        ],
+        "type": "object"
+      },
+      {
+        "label": "Request parameters",
+        "name": "request",
+        "properties": [
+          {
+            "control_type": "text",
+            "hint": "操作対象の workspace（プロファイルのラベル）。接続の対象のリストの項目と完全一致すること",
+            "label": "workspace",
+            "name": "workspace",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "control_type": "text",
+            "hint": "操作対象の環境。接続の対象のリストの項目と完全一致すること",
+            "label": "environment",
+            "name": "environment",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "control_type": "integer",
+            "hint": "プロファイルが期待する workspace の ID（正の整数）。実行のトークンの users/me の id と照合する",
+            "label": "expected_workspace_id",
+            "name": "expected_workspace_id",
+            "optional": false,
+            "type": "integer"
+          },
+          {
+            "control_type": "integer",
+            "hint": "export するプロジェクトのルートフォルダの ID（正の整数）",
+            "label": "folder_id",
+            "name": "folder_id",
+            "optional": false,
+            "type": "integer"
+          },
+          {
+            "control_type": "integer",
+            "hint": "分かっている期待のプロジェクトの ID（任意。正の整数）。あれば、ゲートが解決したプロジェクトと、export の前に比べる",
+            "label": "expected_project_id",
+            "name": "expected_project_id",
+            "optional": true,
+            "type": "integer"
+          }
+        ],
+        "type": "object"
+      }
+    ],
+    "input": {
+      "request": {
+        "content_type": "json",
+        "headers": "[{\"name\": \"Authorization\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\", \"label\": \"Authorization\", \"hint\": \"システムが自動で設定する認証情報。指定しないこと。\"}]",
+        "path_params": "[]",
+        "schema": "[{\"name\":\"workspace\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"workspace\",\"hint\":\"操作対象の workspace（プロファイルのラベル）。接続の対象のリストの項目と完全一致すること\"},{\"name\":\"environment\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"environment\",\"hint\":\"操作対象の環境。接続の対象のリストの項目と完全一致すること\"},{\"name\":\"expected_workspace_id\",\"type\":\"integer\",\"optional\":false,\"control_type\":\"integer\",\"label\":\"expected_workspace_id\",\"hint\":\"プロファイルが期待する workspace の ID（正の整数）。実行のトークンの users/me の id と照合する\"},{\"name\":\"folder_id\",\"type\":\"integer\",\"optional\":false,\"control_type\":\"integer\",\"label\":\"folder_id\",\"hint\":\"export するプロジェクトのルートフォルダの ID（正の整数）\"},{\"name\":\"expected_project_id\",\"type\":\"integer\",\"optional\":true,\"control_type\":\"integer\",\"label\":\"expected_project_id\",\"hint\":\"分かっている期待のプロジェクトの ID（任意。正の整数）。あれば、ゲートが解決したプロジェクトと、export の前に比べる\"},{\"name\":\"caller_email\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"Skill 認証ユーザーのメールアドレス\",\"hint\":\"Skill trigger context.user_email から渡された値。会話入力は信頼しない。\"}]"
+      },
+      "response": {
+        "content_type": "json",
+        "headers": "[]",
+        "responses": [
+          {
+            "body_schema": "[{\"name\":\"status\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\"},{\"name\":\"package_id\",\"type\":\"integer\",\"optional\":true,\"control_type\":\"integer\"},{\"name\":\"workspace\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"environment\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"workspace_id\",\"type\":\"integer\",\"optional\":true,\"control_type\":\"integer\"},{\"name\":\"project_id\",\"type\":\"integer\",\"optional\":true,\"control_type\":\"integer\"}]",
+            "http_status_code": "200",
+            "name": "200"
+          },
+          {
+            "body_schema": "[{\"name\":\"message\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"Message\"}]",
+            "http_status_code": "403",
+            "name": "403"
+          },
+          {
+            "body_schema": "[{\"name\":\"status\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"Status\"},{\"name\":\"reason\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"Reason\"}]",
+            "http_status_code": "422",
+            "name": "422"
+          }
+        ]
+      }
+    },
+    "keyword": "trigger",
+    "mask_data": true,
+    "name": "receive_request",
+    "number": 0,
+    "provider": "workato_api_platform",
+    "toggleCfg": {
+      "response.responses.0.http_status_code": true,
+      "response.responses.1.http_status_code": true,
+      "response.responses.2.http_status_code": true
+    },
+    "uuid": "00a0e52e-89ab-4e2f-9feb-fcef2f5f0695"
+  },
+  "concurrency": 1,
+  "config": [
+    {
+      "account_id": null,
+      "keyword": "application",
+      "provider": "workato_api_platform",
+      "skip_validation": false
+    },
+    {
+      "account_id": null,
+      "keyword": "application",
+      "provider": "workato_recipe_function",
+      "skip_validation": false
+    },
+    {
+      "account_id": {
+        "custom": true,
+        "folder": "Connections",
+        "name": "Workato Developer API Gateway | Developer API",
+        "zip_name": "Connections/workato_developer_api_gateway_developer_api.connection.json"
+      },
+      "keyword": "application",
+      "provider": "workato_developer_api_gateway_privileged__connector_2100034583_1794549938",
+      "skip_validation": false
+    }
+  ],
+  "description": "wk ゲートウェイ（Workato Developer API Gateway）: POST target-package-export。`wk gateway-pull` の 1 段階目（対象つき）。本文 `{workspace, environment, expected_workspace_id（整数）, folder_id（整数）, expected_project_id（任意。整数）}`。呼び出し元本人の特定は、API クライアントが検証した JWT の email（context.jwt_payload[\"email\"]）。リクエストの値からは受け取らない。フロー: 入力の形（422 unsupported_target / invalid_input）→ resolve_target（422 unsupported_target）→ verify_target（ゲートの前。422 workspace_mismatch / unsupported_target / invalid_input、それ以外は固定の 403）→ Authorize Folder（mode=pull。target つき。権限リストは Authorize Folder 内のリテラル）→ allowed なら、expected_project_id があれば Authorize Folder の project_id と比べる（違えば 422 project_mismatch。マニフェスト・export は作らない）→ Package Export Execute（mode=start。target つき）→ 200 `{status, package_id, workspace, environment, workspace_id, project_id}`（project_id は Authorize Folder が解決した値を整数で）。拒否・例外・所有者検証の失敗はすべて固定の 403 `{\"message\":\"permission denied or not found\"}`（理由は返さない）。",
+  "name": "Workato Developer API Gateway | Endpoint | Target Package Export",
+  "private": true,
+  "version": 1
+}

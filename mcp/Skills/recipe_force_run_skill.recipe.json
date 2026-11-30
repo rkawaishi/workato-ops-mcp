@@ -1,0 +1,469 @@
+{
+  "code": {
+    "as": "skill_12873f71",
+    "block": [
+      {
+        "as": "try_force_run_recipe",
+        "block": [
+          {
+            "as": "force_run_recipe",
+            "comment": "hq-admin の API（POST api/recipe-force-run。**状態変更・非冪等**）を、接続ユーザー本人の Okta トークンで呼ぶ（VUA。トークンはコネクタが付与し、ジョブの入出力には出ない）。権限の判定と実行前の確認はエンドポイント側（Authorize と executor）が行い、ここでは応答（HTTP 200 の本文）をそのまま受け取る。コネクタは、どんな失敗でも POST を再送しない（401 のときだけ、トークン更新後に 1 回再送。API Platform が処理前に拒否したため）。マスク（mask_data）不要の理由: この操作は秘密（トークン・資格情報・個人情報）を運ばない。入力は workspace・environment・レシピ ID だけ、出力は outcome / reason / job_handles / note / workspace / environment だけ（job_handles はジョブのハンドルで、秘密ではない）。（本人の特定は、この入力ではなく VUA の接続の Okta トークンで行い、トークンはコネクタが付与するのでジョブの入出力には出ない）。秘密を運ぶ OAuth 系ツール（T-O）や、他レシピのジョブの実データを運ぶ Job List / Job Get とは扱いが異なる。",
+            "extended_input_schema": [
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "強制実行する Scheduler レシピの ID（正の整数を文字列で。target_workspace・target_environment で指定した対象のレシピ）。",
+                "label": "レシピ ID",
+                "name": "recipe_id",
+                "optional": false,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "操作対象（強制実行するレシピがある対象）の環境（例: dev）。操作対象の workspace と組で指定します（指定できる組は list_workspaces で確かめられます）。空のとき、ゲートウェイは既定の対象で補わず拒否します。接続の「環境」（どのゲートウェイ・Okta を使うか）とは別の、操作対象の環境です。",
+                "label": "操作対象の環境",
+                "name": "target_environment",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "操作対象（強制実行するレシピがある対象）の workspace（list_workspaces で返る workspace のラベル）。操作対象の環境と組で、指定できる対象のどれかに完全一致する必要があります。空のとき、ゲートウェイは既定の対象で補わず拒否します。接続の「環境」とは別です。",
+                "label": "操作対象の workspace",
+                "name": "target_workspace",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "name": "caller_email",
+                "type": "string",
+                "optional": false,
+                "control_type": "text",
+                "label": "認証済みユーザーのメールアドレス",
+                "hint": "Skill の Start workflow trigger の context.user_email をマッピングする内部項目。会話入力や任意のユーザー入力から設定しない。"
+              }
+            ],
+            "extended_output_schema": [
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "accepted（実行が受理された）| not_executed（実行前に止まった。実行されていない）| unknown（結果不明。実行された可能性がある。自動で再実行せず、ジョブ履歴を先に確認する）。",
+                "label": "Outcome",
+                "name": "outcome",
+                "optional": false,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "accepted 以外のときの文言（not_executed の理由、または unknown の注意）。",
+                "label": "Reason",
+                "name": "reason",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "hint": "受理されたときにできたジョブのハンドル（JSON 配列の文字列。例: [\"j-example\"]）。",
+                "label": "Job handles",
+                "name": "job_handles",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Note",
+                "name": "note",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Environment",
+                "name": "environment",
+                "optional": true,
+                "type": "string"
+              },
+              {
+                "control_type": "text",
+                "extends_schema": false,
+                "label": "Workspace",
+                "name": "workspace",
+                "optional": true,
+                "type": "string"
+              }
+            ],
+            "input": {
+              "recipe_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_12873f71\",\"path\":[\"parameters\",\"recipe_id\"]}')}",
+              "target_environment": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_12873f71\",\"path\":[\"parameters\",\"environment\"]}')}",
+              "target_workspace": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_12873f71\",\"path\":[\"parameters\",\"workspace\"]}')}",
+              "caller_email": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_skill\",\"line\":\"skill_12873f71\",\"path\":[\"context\",\"user_email\"]}')}"
+            },
+            "keyword": "action",
+            "name": "force_run_recipe",
+            "number": 2,
+            "provider": "workato_developer_api_gateway_skill__connector_2100034583_1796041788",
+            "skip": false,
+            "uuid": "3f0bd0d8-d9b4-4fef-b00c-7e34111b7616",
+            "visible_config_fields": [
+              "recipe_id",
+              "target_environment",
+              "target_workspace",
+              "caller_email"
+            ]
+          },
+          {
+            "as": "return_result_force_run",
+            "comment": "成功（HTTP 2xx）: エンドポイントの応答の項目（outcome / reason / job_handles / note / workspace / environment）をそのまま返す。すべて文字列なので、`#{}` の pill で渡す（Start のような boolean の式は不要）。outcome=accepted でも、ジョブが実際に始まったかどうかは Job List / Job Get で確認する。マスク（mask_data）不要の理由: この操作は秘密（トークン・資格情報・個人情報）を運ばない。入力は workspace・environment・レシピ ID だけ、出力は outcome / reason / job_handles / note / workspace / environment だけ（job_handles はジョブのハンドルで、秘密ではない）。（本人の特定は、この入力ではなく VUA の接続の Okta トークンで行い、トークンはコネクタが付与するのでジョブの入出力には出ない）。秘密を運ぶ OAuth 系ツール（T-O）や、他レシピのジョブの実データを運ぶ Job List / Job Get とは扱いが異なる。",
+            "extended_input_schema": [
+              {
+                "extends_schema": false,
+                "label": "Result",
+                "name": "result",
+                "properties": [
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Outcome",
+                    "name": "outcome",
+                    "optional": false,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Reason",
+                    "name": "reason",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Job handles",
+                    "name": "job_handles",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Note",
+                    "name": "note",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Environment",
+                    "name": "environment",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Workspace",
+                    "name": "workspace",
+                    "optional": true,
+                    "type": "string"
+                  }
+                ],
+                "type": "object"
+              }
+            ],
+            "extended_output_schema": [
+              {
+                "extends_schema": false,
+                "label": "Result",
+                "name": "result",
+                "properties": [
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Outcome",
+                    "name": "outcome",
+                    "optional": false,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Reason",
+                    "name": "reason",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Job handles",
+                    "name": "job_handles",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Note",
+                    "name": "note",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Environment",
+                    "name": "environment",
+                    "optional": true,
+                    "type": "string"
+                  },
+                  {
+                    "control_type": "text",
+                    "extends_schema": false,
+                    "label": "Workspace",
+                    "name": "workspace",
+                    "optional": true,
+                    "type": "string"
+                  }
+                ],
+                "type": "object"
+              }
+            ],
+            "input": {
+              "result": {
+                "environment": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"force_run_recipe\",\"path\":[\"environment\"]}')}",
+                "job_handles": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"force_run_recipe\",\"path\":[\"job_handles\"]}')}",
+                "note": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"force_run_recipe\",\"path\":[\"note\"]}')}",
+                "outcome": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"force_run_recipe\",\"path\":[\"outcome\"]}')}",
+                "reason": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"force_run_recipe\",\"path\":[\"reason\"]}')}",
+                "workspace": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_skill__connector_2100034583_1796041788\",\"line\":\"force_run_recipe\",\"path\":[\"workspace\"]}')}"
+              }
+            },
+            "keyword": "action",
+            "name": "workflow_return_result",
+            "number": 3,
+            "provider": "workato_skill",
+            "skip": false,
+            "uuid": "a8b8354a-32a5-4820-842b-9b23ced00b9e",
+            "visible_config_fields": [
+              "result",
+              "result.outcome",
+              "result.reason",
+              "result.job_handles",
+              "result.note",
+              "result.environment",
+              "result.workspace"
+            ]
+          },
+          {
+            "as": "catch_force_run_recipe",
+            "block": [
+              {
+                "as": "return_result_failed",
+                "comment": "失敗: outcome=unknown＋結果不明の注意文を返す。**`not_executed` にしない**: 捕まえた例外は、POST を送った後に起きた可能性を捨てられない（応答を失った場合を含む）。非冪等なので、自動で再試行せず、先にジョブ履歴（Job List）で状態を確認するよう伝える。job_handles は `[]`（未確認）、note は空。エラーメッセージ（トークン・内部の理由・応答本文を含み得る）の pill は参照しない。認可の期限切れ（401）・通信失敗・タイムアウト・非 2xx のどれでも同じ固定文言。",
+                "extended_input_schema": [
+                  {
+                    "extends_schema": false,
+                    "label": "Result",
+                    "name": "result",
+                    "properties": [
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Outcome",
+                        "name": "outcome",
+                        "optional": false,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Reason",
+                        "name": "reason",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Job handles",
+                        "name": "job_handles",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Note",
+                        "name": "note",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Environment",
+                        "name": "environment",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Workspace",
+                        "name": "workspace",
+                        "optional": true,
+                        "type": "string"
+                      }
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "extended_output_schema": [
+                  {
+                    "extends_schema": false,
+                    "label": "Result",
+                    "name": "result",
+                    "properties": [
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Outcome",
+                        "name": "outcome",
+                        "optional": false,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Reason",
+                        "name": "reason",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Job handles",
+                        "name": "job_handles",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Note",
+                        "name": "note",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Environment",
+                        "name": "environment",
+                        "optional": true,
+                        "type": "string"
+                      },
+                      {
+                        "control_type": "text",
+                        "extends_schema": false,
+                        "label": "Workspace",
+                        "name": "workspace",
+                        "optional": true,
+                        "type": "string"
+                      }
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "input": {
+                  "result": {
+                    "job_handles": "[]",
+                    "note": "",
+                    "outcome": "unknown",
+                    "reason": "unknown: 結果不明の可能性あり。自動で再試行しない。先にジョブ履歴（Job List）で状態を確認すること（outcome is unknown; do NOT retry automatically; check job history first）"
+                  }
+                },
+                "keyword": "action",
+                "name": "workflow_return_result",
+                "number": 5,
+                "provider": "workato_skill",
+                "skip": false,
+                "uuid": "17dd79d7-3b2d-4dbf-82aa-c2d5f6d7de1e",
+                "visible_config_fields": [
+                  "result",
+                  "result.outcome",
+                  "result.reason",
+                  "result.job_handles",
+                  "result.note"
+                ]
+              }
+            ],
+            "comment": "コネクタの固定エラー（401＝認可が必要／期限切れ、その他の非 2xx、タイムアウトなど）と、try の中のどの失敗も、ここで受ける。再試行しない（max_retry_count=0。再送しない方針）。副作用のあるステップは置かない。",
+            "input": {
+              "max_retry_count": "0",
+              "retry_interval": "2"
+            },
+            "keyword": "catch",
+            "number": 4,
+            "skip": false,
+            "uuid": "2d94c79b-f7c0-4047-9e1f-63c6039f97b7"
+          }
+        ],
+        "comment": "コネクタ呼び出しとその結果の返却を、エラー監視で囲む（トップレベルはこの try 1 つだけ）。例外（return_result の失敗を含む）は catch で、結果不明（outcome=unknown）にする。",
+        "input": {},
+        "keyword": "try",
+        "number": 1,
+        "skip": false,
+        "uuid": "8c0cf736-53a4-485e-b21f-440ca2050b48"
+      }
+    ],
+    "comment": "MCP ツールの入力（操作対象の workspace・environment と、レシピ ID）。入力スキーマ（parameters_schema_json）は workspace・environment・recipe_id だけ、結果スキーマ（result_schema_json）は outcome / reason / job_handles / note / workspace / environment で、両者は混ぜない。マスク（mask_data）不要の理由: この操作は秘密（トークン・資格情報・個人情報）を運ばない。入力は workspace・environment・レシピ ID だけ、出力は outcome / reason / job_handles / note / workspace / environment だけ（job_handles はジョブのハンドルで、秘密ではない）。（本人の特定は、この入力ではなく VUA の接続の Okta トークンで行い、トークンはコネクタが付与するのでジョブの入出力には出ない）。秘密を運ぶ OAuth 系ツール（T-O）や、他レシピのジョブの実データを運ぶ Job List / Job Get とは扱いが異なる。",
+    "input": {
+      "requires_user_confirmation": "true",
+      "description": "MCP ツール（Workato Ops MCP v2）: 指定レシピ（recipe_id。workspace と environment で指定した操作対象にあるレシピ）を、稼働中の Scheduler レシピとして 1 回強制実行する（**状態変更・非冪等**。ユーザーの明示的な確認を取ってから実行する。受理されるたびに 1 回分のジョブができ、そのレシピの副作用（メール・Slack・データ更新など）も起きるので、同じ依頼で 2 回呼ばない）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（POST api/recipe-force-run）を呼ぶ薄いラッパー。権限の判定（operation recipes_force_run。そのレシピが属するプロジェクトでの recipe.run）と、実行前の確認（レシピが稼働中であること・project の一致）はエンドポイント側（Authorize と executor）で行い、このレシピは応答をそのまま返す。結果は outcome で運ぶ: accepted = 実行が受理された（job_handles にジョブのハンドル）、not_executed = POST を送る前に止まった（実行されていない。reason に理由）、unknown = POST を送った後に結果が確認できなかった（実行された可能性がある）。Start／Stop と違い、結果に allowed・verified・running は無い。結果不明の扱い: outcome が unknown のとき、または reason に「結果不明」「outcome is unknown」とあるときは、自動で再試行せず、先にそのレシピのジョブ履歴（Job List）で状態を確認する（このレシピとコネクタは、どんな失敗でも再送しない）。コネクタのエラー（認可の期限切れ・通信失敗・タイムアウトなど）と、このレシピ内のどの失敗も、`not_executed` ではなく `unknown` として返す（捕まえた例外は、リクエストを送った後に起きた可能性を捨てられないため。固定の文言のみで、エラーメッセージの pill は参照しない）。引数は workspace（必須。操作対象の workspace の名前。List Workspaces ツールで確かめる。推測で埋めない。MCP の接続の環境とは無関係）、environment（必須。操作対象の workspace の環境。workspace と組で指定する。MCP の接続の環境とは無関係）、recipe_id（必須。正の整数を文字列で指定）。結果は outcome / reason / job_handles / note / workspace（実際に使われた workspace。ゲートウェイの権限確認が許可し、応答を受け取れたときに返る（失敗・結果不明を含む）。権限確認での拒否と、応答を受け取れなかったとき（コネクタの失敗）は空） / environment（実際に使われた環境。ゲートウェイの権限確認が許可し、応答を受け取れたときに返る（失敗・結果不明を含む）。権限確認での拒否と、応答を受け取れなかったとき（コネクタの失敗）は空）（project_id・トークンは返さない）。マスク（mask_data）不要の理由: この操作は秘密（トークン・資格情報・個人情報）を運ばない。入力は workspace・environment・レシピ ID だけ、出力は outcome / reason / job_handles / note / workspace / environment だけ（job_handles はジョブのハンドルで、秘密ではない）。（本人の特定は、この入力ではなく VUA の接続の Okta トークンで行い、トークンはコネクタが付与するのでジョブの入出力には出ない）。秘密を運ぶ OAuth 系ツール（T-O）や、他レシピのジョブの実データを運ぶ Job List / Job Get とは扱いが異なる。",
+      "parameters_schema_json": "[{\"name\":\"recipe_id\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"Recipe ID\",\"hint\":\"Recipe ID of the recipe to force-run: a positive integer as a string (a recipe in the workspace and environment given by workspace and environment). 強制実行するレシピのID（正の整数。workspace と environment で指定した対象にあるレシピ。文字列で指定）\"},{\"name\":\"environment\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"操作対象の環境\",\"hint\":\"Required. Always specify the environment of the target explicitly (never omit it, never guess it). It is the environment, in the workspace given by workspace, that contains the target recipe (for example dev or prod); workspace and environment are a pair, so take both from the same item of the List Workspaces result. It is unrelated to the environment of the MCP connection (which gateway is used). 操作対象の環境を必ず明示する（省略しない・推測で埋めない）。workspace で指定した workspace の中で、対象レシピがある環境（例: dev・prod）。workspace と組で指定し、組は List Workspaces の結果の同じ項目から取る。MCP の接続の環境（どのゲートウェイを使うか）とは無関係\"},{\"name\":\"workspace\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"操作対象の workspace\",\"hint\":\"Required. Always specify the name of the target Workato workspace explicitly (never omit it, never guess it). Confirm the value with the List Workspaces tool, which returns the workspace and environment pairs that can be specified; use it together with environment. It is the workspace that contains the target recipe, unrelated to the environment of the MCP connection (which gateway is used). 操作対象の workspace の名前を必ず明示する（省略しない・推測で埋めない）。値は List Workspaces ツール（指定できる workspace と environment の組を返す）で確かめ、environment と組で指定する。対象レシピがある workspace で、MCP の接続の環境（どのゲートウェイを使うか）とは無関係\"}]",
+      "result_schema_json": "[{\"name\":\"outcome\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\"},{\"name\":\"reason\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"job_handles\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"note\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"environment\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"},{\"name\":\"workspace\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\"}]"
+    },
+    "keyword": "trigger",
+    "name": "start_workflow",
+    "number": 0,
+    "provider": "workato_skill",
+    "skip": false,
+    "uuid": "6a5b198b-4786-448a-95af-dee9f7a4b107",
+    "unfinished": false
+  },
+  "concurrency": 1,
+  "config": [
+    {
+      "account_id": {
+        "custom": true,
+        "folder": "Connections",
+        "name": "MCP Workato Ops | Workato Ops (Skill)",
+        "zip_name": "Connections/mcp_workato_ops_workato_ops_skill.connection.json"
+      },
+      "keyword": "application",
+      "personalization": true,
+      "provider": "workato_developer_api_gateway_skill__connector_2100034583_1796041788",
+      "skip_validation": false
+    },
+    {
+      "account_id": null,
+      "keyword": "application",
+      "provider": "workato_skill",
+      "skip_validation": false
+    }
+  ],
+  "description": "MCP ツール（Workato Ops MCP v2）: 指定レシピ（recipe_id。workspace と environment で指定した操作対象にあるレシピ）を、稼働中の Scheduler レシピとして 1 回強制実行する（**状態変更・非冪等**。ユーザーの明示的な確認を取ってから実行する。受理されるたびに 1 回分のジョブができ、そのレシピの副作用（メール・Slack・データ更新など）も起きるので、同じ依頼で 2 回呼ばない）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（POST api/recipe-force-run）を呼ぶ薄いラッパー。権限の判定（operation recipes_force_run。そのレシピが属するプロジェクトでの recipe.run）と、実行前の確認（レシピが稼働中であること・project の一致）はエンドポイント側（Authorize と executor）で行い、このレシピは応答をそのまま返す。結果は outcome で運ぶ: accepted = 実行が受理された（job_handles にジョブのハンドル）、not_executed = POST を送る前に止まった（実行されていない。reason に理由）、unknown = POST を送った後に結果が確認できなかった（実行された可能性がある）。Start／Stop と違い、結果に allowed・verified・running は無い。結果不明の扱い: outcome が unknown のとき、または reason に「結果不明」「outcome is unknown」とあるときは、自動で再試行せず、先にそのレシピのジョブ履歴（Job List）で状態を確認する（このレシピとコネクタは、どんな失敗でも再送しない）。コネクタのエラー（認可の期限切れ・通信失敗・タイムアウトなど）と、このレシピ内のどの失敗も、`not_executed` ではなく `unknown` として返す（捕まえた例外は、リクエストを送った後に起きた可能性を捨てられないため。固定の文言のみで、エラーメッセージの pill は参照しない）。引数は workspace（必須。操作対象の workspace の名前。List Workspaces ツールで確かめる。推測で埋めない。MCP の接続の環境とは無関係）、environment（必須。操作対象の workspace の環境。workspace と組で指定する。MCP の接続の環境とは無関係）、recipe_id（必須。正の整数を文字列で指定）。結果は outcome / reason / job_handles / note / workspace（実際に使われた workspace。ゲートウェイの権限確認が許可し、応答を受け取れたときに返る（失敗・結果不明を含む）。権限確認での拒否と、応答を受け取れなかったとき（コネクタの失敗）は空） / environment（実際に使われた環境。ゲートウェイの権限確認が許可し、応答を受け取れたときに返る（失敗・結果不明を含む）。権限確認での拒否と、応答を受け取れなかったとき（コネクタの失敗）は空）（project_id・トークンは返さない）。マスク（mask_data）不要の理由: この操作は秘密（トークン・資格情報・個人情報）を運ばない。入力は workspace・environment・レシピ ID だけ、出力は outcome / reason / job_handles / note / workspace / environment だけ（job_handles はジョブのハンドルで、秘密ではない）。（本人の特定は、この入力ではなく VUA の接続の Okta トークンで行い、トークンはコネクタが付与するのでジョブの入出力には出ない）。秘密を運ぶ OAuth 系ツール（T-O）や、他レシピのジョブの実データを運ぶ Job List / Job Get とは扱いが異なる。 Skill 版: 認証済みユーザーは Start workflow の context.user_email を使用し、会話入力のメールアドレスは使用しない。",
+  "name": "Recipe Force Run (Skill)",
+  "private": true,
+  "version": 2
+}

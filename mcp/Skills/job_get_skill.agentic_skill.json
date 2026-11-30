@@ -1,0 +1,14 @@
+{
+  "name": "Job Get (Skill)",
+  "references": {
+    "recipe_id": {
+      "id": {
+        "folder": "Skills",
+        "name": "Job Get (Skill)",
+        "zip_name": "Skills/job_get_skill.recipe.json"
+      },
+      "type": "recipe"
+    }
+  },
+  "trigger_description": "MCP ツール（Workato Ops MCP v2）: workspace と environment で指定した操作対象のワークスペースの指定レシピ（recipe_id）の、指定ジョブ（job_id）の詳細（ステップごとの状態・エラー）を返す。操作対象は、必須の workspace と environment の組で指定する（指定できる組は List Workspaces ツールで確かめる。推測で埋めない）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（GET api/job-get）を呼ぶ薄いラッパー。権限の判定（そのレシピが属するプロジェクトでのジョブ履歴の閲覧権限）はエンドポイント側（Authorize）で行い、このレシピは応答をそのまま返す（呼び出し元の検証に失敗した場合・権限がない場合・レシピやジョブが存在しない場合は、いずれも allowed=false。理由は区別しない）。コネクタのエラー（認可の期限切れ・通信失敗など）は、固定文言（allowed=false）で返す。引数は workspace（必須。操作対象の workspace の名前。List Workspaces ツールで確かめる。推測で埋めない。MCP の接続の環境とは無関係）、environment（必須。dev または prod。操作対象の workspace の環境で、MCP の接続の環境とは無関係）、recipe_id（必須。正の整数を文字列で指定）、job_id（必須。例: j-AbnTedoc-ghKcck-CD。Job List の items_json の id）、include_data（任意。既定は false で、この間はステップの入出力を一切返さない。true を指定したときだけステップの入出力（個人情報を含み得る）を返すため、必要な場合のみ指定すること）、max_chars（任意。100〜2000、既定 500。include_data=true のときの各ステップ入出力の最大文字数。文字列で指定）。未指定の任意引数は、コネクタがクエリに載せない。結果は allowed / reason / id / status / started_at / completed_at / is_error / error / lines_json / lines_truncated / workspace（実際に使われた workspace。拒否・結果不明では空） / environment（実際に使われた環境。拒否・結果不明では空）。lines_json は JSON 配列の文字列。reason は呼び出しの失敗理由、error はジョブ自体のエラー要約。読み取り専用。マスク（mask_data）: 他レシピのジョブの詳細（include_data=true では入出力の実データ。個人情報を含み得る）を運ぶため、コネクタ呼び出しと成功時の return_result に付ける。"
+}

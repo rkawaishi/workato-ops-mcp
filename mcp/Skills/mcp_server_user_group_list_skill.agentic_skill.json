@@ -1,0 +1,14 @@
+{
+  "name": "MCP Server User Group List (Skill)",
+  "references": {
+    "recipe_id": {
+      "id": {
+        "folder": "Skills",
+        "name": "MCP Server User Group List (Skill)",
+        "zip_name": "Skills/mcp_server_user_group_list_skill.recipe.json"
+      },
+      "type": "recipe"
+    }
+  },
+  "trigger_description": "MCP ツール（Workato Ops MCP v2）: 指定した MCP サーバー（handle。workspace と environment で指定した操作対象にあるサーバー）に割り当てできる IdP ユーザーグループの一覧（id と name だけ）を返す（最大 50 件・既定 50 件。page で続きを取得）。MCP Server User Group Assign／Remove の前段として、追加・削除するグループの ID と名前を確かめるために使う。**いまは dev だけで使う**（グループの一覧は環境全体の資源で、prod での公開は、限定ロールでの見え方を確かめるまで行わない）。操作対象は、必須の workspace と environment の組で指定する（指定できる組は List Workspaces ツールで確かめる。推測で埋めない）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（GET api/mcp-server-user-group-list）を呼ぶ薄いラッパー。権限の判定は、handle のサーバーが属するプロジェクトでのエンドユーザーのアクセスの管理（権限キーは設計上 apim_mcp_url.manage_access で、実機は未確認）で、handle は必須（グループ自体はプロジェクトに属さないので、このサーバーのプロジェクトで判定する）。返す項目の絞り込み（id と name だけ）はエンドポイント側で行い、このレシピは応答をそのまま返す（権限がない場合・サーバーが見つからない場合・取得に失敗した場合は allowed=false で、reason に固定文言が入る。サーバーが見つからないときの reason は mcp_server not found in target で始まり、handle か対象の指定の誤りの合図で、権限の問題ではない）。コネクタのエラー（認可の期限切れ・通信失敗など）は、固定文言（allowed=false）で返す。引数は workspace（必須）、environment（必須。MCP の接続の環境とは無関係）、handle（必須。MCP Server List ツールで確かめる）、limit（任意。1〜50、既定 50。文字列で指定）、page（任意。1 以上、既定 1。文字列で指定）。未指定の任意引数は、コネクタがクエリに載せない。結果は allowed / reason / workspace / environment / count / truncated / items_json（JSON 配列の文字列。各要素は id・name だけ。各要素の id を、MCP Server User Group Assign／Remove の idp_user_group_ids に指定できる）。読み取り専用。メンバー・メールアドレス・自由文のエラー・MCP サーバーの URL とトークンは返さない。マスク（mask_data）: グループの一覧（組織のグループ名）を運ぶため、コネクタ呼び出しと成功時の return_result に付ける。"
+}

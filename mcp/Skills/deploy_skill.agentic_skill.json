@@ -1,0 +1,14 @@
+{
+  "name": "Deploy (Skill)",
+  "references": {
+    "recipe_id": {
+      "id": {
+        "folder": "Skills",
+        "name": "Deploy (Skill)",
+        "zip_name": "Skills/deploy_skill.recipe.json"
+      },
+      "type": "recipe"
+    }
+  },
+  "trigger_description": "MCP ツール（Workato Ops MCP v2）: 起点（workspace と environment で指定した対象。Workato の画面の記述では DEV の環境）のプロジェクトを、to_env で指定した到達先の環境へデプロイする（**状態変更**。mode=run は実際にデプロイを作る取り消せない操作。到達先が本番の環境のときも同じ。ユーザーの明示的な確認を取ってから実行する）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（POST api/deploy）を呼ぶ薄いラッパー。権限の判定（起点のプロジェクトの権限。到達先は API クライアントのロールと Workato が判定）はエンドポイント側（Authorize）で行い、このレシピは応答をそのまま返す（呼び出し元の検証に失敗した場合・権限がない場合・プロジェクトが存在しない場合・mode が preview / run 以外の場合は、いずれも allowed=false。理由は区別しない）。引数は workspace（必須。デプロイ元〔起点〕の workspace の名前。List Workspaces ツールで確かめる。推測で埋めない。MCP の接続の環境とは無関係）、environment（必須。デプロイ元〔起点〕の環境。Workato の画面の記述では DEV の環境。workspace と組で指定する。デプロイ先ではない〔それは to_env〕）、mode（必須。preview | run）、project_id（必須。デプロイ元（起点）のプロジェクト ID。正の整数を文字列で指定）、to_env（必須。到達先の環境の型。例: test・prod。値はそのまま渡す。空・コロンを含む値・起点の environment と同じ値は、権限確認の失敗として拒否される）、description（任意。デプロイの説明。未指定の場合、コネクタは本文に載せない。監査用に、呼び出し元を示す注記が付く）。mode=preview は、run を実行した場合に呼び出される内容（起点・到達先の環境、呼び出しパス）を返すだけで、デプロイは作られない（読み取り）。mode=run は実際にデプロイを作る状態変更で、取り消せない。同じ run を再送すると重複したデプロイが作られうる。実行は即時に pending 状態のデプロイを作るだけで完了は待たないため、完了は Deploy Status / Deploy List で確認すること。結果不明の扱い: reason に「結果不明」「outcome may be UNKNOWN」「the outcome is unknown」とある、または verified=false の場合は、自動で再試行せず、先に状態を確認する（このレシピとコネクタは、どんな失敗でも再送しない。結果不明の注意文は、エンドポイントが返すものをそのまま通す）。特に mode=run は、デプロイが作られている可能性があるので、先に Deploy List / Deploy Status で確認する。allowed=true は「権限確認を通った」という意味で、成功を意味しない（成功は、reason に「結果不明」が無いこと、mode=run なら deployment_id が入っていること。起点が DEV の環境でない場合など、Workato が要求を拒否したときも、拒否と応答の喪失を区別できず、結果不明の文言になる）。コネクタのエラー（認可の期限切れ・通信失敗・タイムアウトなど）は、読み取り系の「try again later」ではなく、結果不明の注意文（allowed=false、reason=`the outcome is unknown; do NOT retry automatically; check the current state (recipe status / Deploy List / Deploy Status) first`）で返す。結果は allowed / reason / workspace（実際に使われた起点の workspace。ゲートウェイの権限確認が許可し、応答を受け取れたときに返る（失敗・結果不明を含む）。権限確認での拒否と、応答を受け取れなかったとき（コネクタの失敗）は空） / environment（実際に使われた起点の環境。ゲートウェイの権限確認が許可し、応答を受け取れたときに返る（失敗・結果不明を含む）。権限確認での拒否と、応答を受け取れなかったとき（コネクタの失敗）は空） / mode / deployment_id / state / detailed_state / source_env / target_env / would_call_path / notes（トークン・メールアドレスは返さない）。マスク（mask_data）不要の理由: この操作は秘密（トークン・資格情報・個人情報）を運ばない。入力は workspace・environment・mode・プロジェクト ID・デプロイ先環境・説明（デプロイのタイトルに使う短い文）だけ、出力はデプロイのメタデータだけ。（本人の特定は、この入力ではなく VUA の接続の Okta トークンで行い、トークンはコネクタが付与するのでジョブの入出力には出ない）。秘密を運ぶ OAuth 系ツール（T-O）や、他レシピのジョブの実データを運ぶ Job List / Job Get とは扱いが異なる。"
+}

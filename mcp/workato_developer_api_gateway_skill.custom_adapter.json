@@ -1,0 +1,8 @@
+{
+  "description": "Skill の context.user_email を caller_email として追加 API Gateway エンドポイントへ渡すサービス接続。",
+  "logo_content_type": null,
+  "logo_file_name": null,
+  "note": "Parallel Skill connector. The existing User connector is unchanged.",
+  "title": "Workato Developer API Gateway (Skill)",
+  "version_no": 1
+}

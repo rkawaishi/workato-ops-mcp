@@ -1,0 +1,14 @@
+{
+  "name": "List Workspaces (Skill)",
+  "references": {
+    "recipe_id": {
+      "id": {
+        "folder": "Skills",
+        "name": "List Workspaces (Skill)",
+        "zip_name": "Skills/list_workspaces_skill.recipe.json"
+      },
+      "type": "recipe"
+    }
+  },
+  "trigger_description": "MCP ツール（Workato Ops MCP v2）: 指定できる操作対象（workspace と environment の組）の一覧を返す、読み取り専用のツール。Job List・Job Get・Deploy・Deploy Status・Deploy List・Recipe Start・Recipe Stop・Recipe Force Run・OAuth Profile Create／Update／Delete の workspace・environment に渡す値は、このツールで確かめる（Deploy 系では、デプロイ元〔起点〕の対象）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（GET api/workspace-list）を呼ぶ薄いラッパー。引数はない。権限の判定（呼び出し元本人が coincheck-all の collaborator であること）はエンドポイント側（Authorize）で行い、このレシピは応答をそのまま返す（呼び出し元の検証に失敗した場合・権限がない場合は、いずれも allowed=false。理由は区別しない。一覧の取得自体に失敗した場合も allowed=false で、reason に固定文言が入る）。コネクタのエラー（認可の期限切れ・通信失敗など）は、固定文言（allowed=false）で返す。結果は allowed / reason / count / items_json（JSON 配列の文字列。各要素のキーは workspace, environment, enabled〔その組が有効か。false の組は指定しても拒否される〕, default〔既定の対象か〕）/ note（固定の説明文。操作の可否は、対象ごとのトークンの権限と、呼び出し元本人の Workato 権限で決まる）。トークン・workspace の ID は返らない。読み取り専用。マスク（mask_data）: 返すのは workspace・environment の名前と enabled・default の別だけで、秘密・個人情報・他レシピのデータを含まないため、付けない。"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Job List (Skill)",
+  "references": {
+    "recipe_id": {
+      "id": {
+        "folder": "Skills",
+        "name": "Job List (Skill)",
+        "zip_name": "Skills/job_list_skill.recipe.json"
+      },
+      "type": "recipe"
+    }
+  },
+  "trigger_description": "MCP ツール（Workato Ops MCP v2）: 指定したレシピ（recipe_id。workspace と environment で指定した操作対象のワークスペース）のジョブ一覧（状態・開始/終了時刻・エラー要約）を返す（状態で絞り込み可、最大 50 件・既定 20 件）。操作対象は、必須の workspace と environment の組で指定する（指定できる組は List Workspaces ツールで確かめる。推測で埋めない）。接続ユーザー本人（VUA）の Okta トークンで、hq-admin の API（GET api/job-list）を呼ぶ薄いラッパー。権限の判定（そのレシピが属するプロジェクトでのジョブ履歴の閲覧権限）はエンドポイント側（Authorize）で行い、このレシピは応答をそのまま返す（呼び出し元の検証に失敗した場合・権限がない場合・レシピが存在しない場合は、いずれも allowed=false。理由は区別しない。ジョブ一覧の取得自体に失敗した場合も allowed=false で、reason に固定文言が入る）。ジョブの入出力データは返さない。コネクタのエラー（認可の期限切れ・通信失敗など）は、固定文言（allowed=false）で返す。引数は workspace（必須。操作対象の workspace の名前。List Workspaces ツールで確かめる。推測で埋めない。MCP の接続の環境とは無関係）、environment（必須。dev または prod。操作対象の workspace の環境で、MCP の接続の環境とは無関係）、recipe_id（必須。正の整数を文字列で指定）、status（任意。succeeded / failed / pending）、limit（任意。1〜50、既定 20。文字列で指定）。未指定の任意引数は、コネクタがクエリに載せない。結果は allowed / reason / workspace（実際に使われた workspace。拒否・結果不明では空） / environment（実際に使われた環境。拒否・結果不明では空） / count / items_json（JSON 配列の文字列。各要素のキーは id, status, started_at, completed_at, is_error（ある場合のみ handle, error））。各要素の id を Job Get の job_id に指定できる。読み取り専用。マスク（mask_data）: 他レシピのジョブの一覧（エラー要約を含む）を運ぶため、コネクタ呼び出しと成功時の return_result に付ける。"
+}
