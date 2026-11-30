@@ -44,7 +44,7 @@ end
       type: 'custom_auth',
 
       apply: lambda do |connection, _auth_type|
-        headers(Authorization: "Bearer #{connection['api_token']}")
+        headers('api-token': connection['api_token'])
       end
     },
     base_uri: lambda do |connection|
