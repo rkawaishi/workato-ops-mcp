@@ -159,7 +159,7 @@
                   "zip_name": "Functions/workato_developer_api_gateway_authorize.recipe.json"
                 },
                 "parameters": {
-                  "caller_email": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"caller_email\"]}').to_s",
+                  "caller_email": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"context\",\"jwt_payload\"]}')[\"email\"].to_s",
                   "environment": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"environment\"]}')}",
                   "operation": "project_read",
                   "resource_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"id\"]}')}",
@@ -1888,7 +1888,7 @@
         "content_type": "json",
         "headers": "[{\"name\": \"Authorization\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\", \"label\": \"Authorization\", \"hint\": \"システムが自動で設定する認証情報。指定しないこと。\"}]",
         "path_params": "[]",
-        "schema": "[{\"name\":\"kind\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"kind\",\"hint\":\"読み取る種類（必須。いまは recipe だけ。ほかの値は allowed=false）\"},{\"name\":\"id\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"id\",\"hint\":\"読み取るレシピの ID（必須。正の整数。そのレシピが属するプロジェクトの folder.read が要る）\"},{\"name\":\"environment\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"environment\",\"hint\":\"操作対象の環境（例 dev・prod）。空のときは既定の対象の環境\"},{\"name\":\"workspace\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"workspace\",\"hint\":\"操作対象の workspace（例: default）。空のときは既定の対象の workspace。environment と組で、接続に登録された対象のどれかと完全一致する必要がある（一致しないと allowed=false）\"},{\"name\":\"caller_email\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"Skill 認証ユーザーのメールアドレス\",\"hint\":\"Skill trigger context.user_email から渡された値。会話入力は信頼しない。\"}]"
+        "schema": "[{\"name\":\"kind\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"kind\",\"hint\":\"読み取る種類（必須。いまは recipe だけ。ほかの値は allowed=false）\"},{\"name\":\"id\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"id\",\"hint\":\"読み取るレシピの ID（必須。正の整数。そのレシピが属するプロジェクトの folder.read が要る）\"},{\"name\":\"environment\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"environment\",\"hint\":\"操作対象の環境（例 dev・prod）。空のときは既定の対象の環境\"},{\"name\":\"workspace\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"workspace\",\"hint\":\"操作対象の workspace（例: default）。空のときは既定の対象の workspace。environment と組で、接続に登録された対象のどれかと完全一致する必要がある（一致しないと allowed=false）\"}]"
       },
       "response": {
         "content_type": "json",

@@ -173,7 +173,7 @@
                 "zip_name": "Functions/workato_developer_api_gateway_authorize.recipe.json"
               },
               "parameters": {
-                "caller_email": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"caller_email\"]}').to_s",
+                "caller_email": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"context\",\"jwt_payload\"]}')[\"email\"].to_s",
                 "environment": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"environment\"]}')}",
                 "operation": "mcp_servers_manage_access",
                 "require_target": "true",
@@ -1686,7 +1686,7 @@
         "content_type": "json",
         "headers": "[{\"name\": \"Authorization\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\", \"label\": \"Authorization\", \"hint\": \"システムが自動で設定する認証情報。指定しないこと。\"}]",
         "path_params": "[]",
-        "schema": "[{\"name\":\"handle\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"handle\",\"hint\":\"MCP サーバーの handle（必須。英数字・_・-、64 文字まで。形はコネクタが HTTP の前に検査する）\"},{\"name\":\"idp_user_group_ids\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"idp_user_group_ids\",\"hint\":\"削除する IdP ユーザーグループの ID（必須。カンマ区切りの文字列。1〜10 件。各 ID は英数字・_・-、64 文字まで。ID は MCP Server User Group List で確かめる）\"},{\"name\":\"environment\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"environment\",\"hint\":\"操作対象の環境（必須。空・欠落は、既定の対象で補わず拒否する）。workspace と組で、接続に登録された対象のどれかと完全一致する必要がある（組は List Workspaces で確かめる）\"},{\"name\":\"workspace\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"workspace\",\"hint\":\"操作対象の workspace（必須。例: default。空・欠落は、既定の対象で補わず拒否する）。environment と組で、接続に登録された対象のどれかと完全一致する必要がある（組は List Workspaces で確かめる）\"},{\"name\":\"caller_email\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"Skill 認証ユーザーのメールアドレス\",\"hint\":\"Skill trigger context.user_email から渡された値。会話入力は信頼しない。\"}]"
+        "schema": "[{\"name\":\"handle\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"handle\",\"hint\":\"MCP サーバーの handle（必須。英数字・_・-、64 文字まで。形はコネクタが HTTP の前に検査する）\"},{\"name\":\"idp_user_group_ids\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"idp_user_group_ids\",\"hint\":\"削除する IdP ユーザーグループの ID（必須。カンマ区切りの文字列。1〜10 件。各 ID は英数字・_・-、64 文字まで。ID は MCP Server User Group List で確かめる）\"},{\"name\":\"environment\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"environment\",\"hint\":\"操作対象の環境（必須。空・欠落は、既定の対象で補わず拒否する）。workspace と組で、接続に登録された対象のどれかと完全一致する必要がある（組は List Workspaces で確かめる）\"},{\"name\":\"workspace\",\"type\":\"string\",\"optional\":true,\"control_type\":\"text\",\"label\":\"workspace\",\"hint\":\"操作対象の workspace（必須。例: default。空・欠落は、既定の対象で補わず拒否する）。environment と組で、接続に登録された対象のどれかと完全一致する必要がある（組は List Workspaces で確かめる）\"}]"
       },
       "response": {
         "content_type": "json",

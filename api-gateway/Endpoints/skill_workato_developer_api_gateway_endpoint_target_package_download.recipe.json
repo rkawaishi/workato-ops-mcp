@@ -335,7 +335,7 @@
                         "parameters": {
                           "folder_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"folder_id\"]}')}",
                           "mode": "resolve",
-                          "owner_email": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"caller_email\"]}').to_s",
+                          "owner_email": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"context\",\"jwt_payload\"]}')[\"email\"].to_s",
                           "package_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"package_id\"]}')}",
                           "target": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_privileged__connector_2100034583_1794549938\",\"line\":\"resolve_target\",\"path\":[\"target\"]}')}"
                         }
@@ -701,7 +701,7 @@
                                     "zip_name": "Functions/workato_developer_api_gateway_authorize_folder.recipe.json"
                                   },
                                   "parameters": {
-                                    "caller_email": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"caller_email\"]}').to_s",
+                                    "caller_email": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"context\",\"jwt_payload\"]}')[\"email\"].to_s",
                                     "folder_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_resolve\",\"path\":[\"result\",\"folder_id\"]}')}",
                                     "mode": "pull",
                                     "target": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_privileged__connector_2100034583_1794549938\",\"line\":\"resolve_target\",\"path\":[\"target\"]}')}"
@@ -1157,7 +1157,7 @@
                                               "parameters": {
                                                 "expected_project_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_authorize\",\"path\":[\"result\",\"project_id\"]}')}",
                                                 "folder_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_recipe_function\",\"line\":\"call_recipe_resolve\",\"path\":[\"result\",\"folder_id\"]}')}",
-                                                "owner_email": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"caller_email\"]}').to_s",
+                                                "owner_email": "=_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"context\",\"jwt_payload\"]}')[\"email\"].to_s",
                                                 "package_id": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_api_platform\",\"line\":\"receive_request\",\"path\":[\"request\",\"package_id\"]}')}",
                                                 "target": "#{_dp('{\"pill_type\":\"output\",\"provider\":\"workato_developer_api_gateway_privileged__connector_2100034583_1794549938\",\"line\":\"resolve_target\",\"path\":[\"target\"]}')}"
                                               }
@@ -5017,7 +5017,7 @@
         "content_type": "json",
         "headers": "[{\"name\": \"Authorization\", \"type\": \"string\", \"optional\": true, \"control_type\": \"text\", \"label\": \"Authorization\", \"hint\": \"システムが自動で設定する認証情報。指定しないこと。\"}]",
         "path_params": "[]",
-        "schema": "[{\"name\":\"workspace\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"workspace\",\"hint\":\"操作対象の workspace（プロファイルのラベル）。接続の対象のリストの項目と完全一致すること\"},{\"name\":\"environment\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"environment\",\"hint\":\"操作対象の環境。接続の対象のリストの項目と完全一致すること\"},{\"name\":\"expected_workspace_id\",\"type\":\"integer\",\"optional\":false,\"control_type\":\"integer\",\"label\":\"expected_workspace_id\",\"hint\":\"プロファイルが期待する workspace の ID（正の整数）。実行のトークンの users/me の id と照合する\"},{\"name\":\"package_id\",\"type\":\"integer\",\"optional\":false,\"control_type\":\"integer\",\"label\":\"package_id\",\"hint\":\"取得する package の ID（正の整数。target-package-export が返したもの）\"},{\"name\":\"folder_id\",\"type\":\"integer\",\"optional\":false,\"control_type\":\"integer\",\"label\":\"folder_id\",\"hint\":\"pull の対象のフォルダの ID（正の整数）。package の束縛先のフォルダと照合する\"},{\"name\":\"caller_email\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"Skill 認証ユーザーのメールアドレス\",\"hint\":\"Skill trigger context.user_email から渡された値。会話入力は信頼しない。\"}]"
+        "schema": "[{\"name\":\"workspace\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"workspace\",\"hint\":\"操作対象の workspace（プロファイルのラベル）。接続の対象のリストの項目と完全一致すること\"},{\"name\":\"environment\",\"type\":\"string\",\"optional\":false,\"control_type\":\"text\",\"label\":\"environment\",\"hint\":\"操作対象の環境。接続の対象のリストの項目と完全一致すること\"},{\"name\":\"expected_workspace_id\",\"type\":\"integer\",\"optional\":false,\"control_type\":\"integer\",\"label\":\"expected_workspace_id\",\"hint\":\"プロファイルが期待する workspace の ID（正の整数）。実行のトークンの users/me の id と照合する\"},{\"name\":\"package_id\",\"type\":\"integer\",\"optional\":false,\"control_type\":\"integer\",\"label\":\"package_id\",\"hint\":\"取得する package の ID（正の整数。target-package-export が返したもの）\"},{\"name\":\"folder_id\",\"type\":\"integer\",\"optional\":false,\"control_type\":\"integer\",\"label\":\"folder_id\",\"hint\":\"pull の対象のフォルダの ID（正の整数）。package の束縛先のフォルダと照合する\"}]"
       },
       "response": {
         "content_type": "json",
