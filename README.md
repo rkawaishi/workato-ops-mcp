@@ -51,3 +51,15 @@ API Gateway 側の追加レシピは、既存プロジェクトにある Authori
 - 変更提案は [CONTRIBUTING.md](CONTRIBUTING.md) を確認してください。
 - 脆弱性や資格情報の混入は [SECURITY.md](SECURITY.md) の手順で非公開に報告してください。
 - 一般的な質問や改善提案は GitHub Issues または Discussions を利用してください。
+
+## Workato API の変更監視
+
+`.github/workflows/monitor-workato-api.yml` は毎日 09:00 JST に、公式 Developer API ドキュメントと設定した API Collection の OpenAPI 定義を確認し、変更があれば GitHub Issue を作成します。手動実行は GitHub Actions の `workflow_dispatch` から行えます。
+
+リポジトリの Settings > Secrets and variables > Actions に、次を設定してください。
+
+- Secret `WORKATO_API_TOKEN`: Developer API 用 API クライアントのトークン
+- Variable `WORKATO_API_COLLECTION_ID`: 監視対象の API Collection ID（既定値は `5050`）
+- Variable `WORKATO_API_BASE_URL`: API のベース URL（既定値は `https://app.trial.workato.com/api`）
+
+監視状態は公開 Issue の非表示コメントに SHA-256 のみ保存します。API レスポンス、OpenAPI 本文、トークンはリポジトリや Issue に保存しません。
