@@ -13,7 +13,7 @@
   "path": "skill-mcp-server-user-group-list",
   "recipe_id": {
     "folder": "Endpoints",
-    "name": "Workato Developer API Gateway | Endpoint | MCP Server User Group List (Skill)",
+    "name": "Workato Developer API Gateway | Endpoint | MCP Server User Group List",
     "zip_name": "Endpoints/skill_workato_developer_api_gateway_endpoint_mcp_server_user_group_list.recipe.json"
   },
   "use_cache": false,

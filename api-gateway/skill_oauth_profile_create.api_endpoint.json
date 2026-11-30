@@ -10,7 +10,7 @@
   "path": "skill-oauth-profile-create",
   "recipe_id": {
     "folder": "Endpoints",
-    "name": "Workato Developer API Gateway | Endpoint | OAuth Profile Create (Skill)",
+    "name": "Workato Developer API Gateway | Endpoint | OAuth Profile Create",
     "zip_name": "Endpoints/skill_workato_developer_api_gateway_endpoint_oauth_profile_create.recipe.json"
   },
   "validate_request": true

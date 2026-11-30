@@ -10,7 +10,7 @@
   "path": "skill-target-package-download",
   "recipe_id": {
     "folder": "Endpoints",
-    "name": "Workato Developer API Gateway | Endpoint | Target Package Download (Skill)",
+    "name": "Workato Developer API Gateway | Endpoint | Target Package Download",
     "zip_name": "Endpoints/skill_workato_developer_api_gateway_endpoint_target_package_download.recipe.json"
   },
   "recipe_timeout": 40,

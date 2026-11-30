@@ -10,7 +10,7 @@
   "path": "skill-mcp-server-user-group-remove",
   "recipe_id": {
     "folder": "Endpoints",
-    "name": "Workato Developer API Gateway | Endpoint | MCP Server User Group Remove (Skill)",
+    "name": "Workato Developer API Gateway | Endpoint | MCP Server User Group Remove",
     "zip_name": "Endpoints/skill_workato_developer_api_gateway_endpoint_mcp_server_user_group_remove.recipe.json"
   },
   "validate_request": true

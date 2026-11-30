@@ -13,7 +13,7 @@
   "path": "skill-target-folder-list",
   "recipe_id": {
     "folder": "Endpoints",
-    "name": "Workato Developer API Gateway | Endpoint | Target Folder List (Skill)",
+    "name": "Workato Developer API Gateway | Endpoint | Target Folder List",
     "zip_name": "Endpoints/skill_workato_developer_api_gateway_endpoint_target_folder_list.recipe.json"
   },
   "recipe_timeout": 40,

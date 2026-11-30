@@ -10,7 +10,7 @@
   "path": "skill-recipe-force-run",
   "recipe_id": {
     "folder": "Endpoints",
-    "name": "Workato Developer API Gateway | Endpoint | Recipe Force Run (Skill)",
+    "name": "Workato Developer API Gateway | Endpoint | Recipe Force Run",
     "zip_name": "Endpoints/skill_workato_developer_api_gateway_endpoint_recipe_force_run.recipe.json"
   },
   "validate_request": true

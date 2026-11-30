@@ -10,7 +10,7 @@
   "path": "skill-recipe-stop",
   "recipe_id": {
     "folder": "Endpoints",
-    "name": "Workato Developer API Gateway | Endpoint | Recipe Stop (Skill)",
+    "name": "Workato Developer API Gateway | Endpoint | Recipe Stop",
     "zip_name": "Endpoints/skill_workato_developer_api_gateway_endpoint_recipe_stop.recipe.json"
   },
   "validate_request": true

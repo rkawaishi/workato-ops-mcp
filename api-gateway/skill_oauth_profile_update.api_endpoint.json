@@ -10,7 +10,7 @@
   "path": "skill-oauth-profile-update",
   "recipe_id": {
     "folder": "Endpoints",
-    "name": "Workato Developer API Gateway | Endpoint | OAuth Profile Update (Skill)",
+    "name": "Workato Developer API Gateway | Endpoint | OAuth Profile Update",
     "zip_name": "Endpoints/skill_workato_developer_api_gateway_endpoint_oauth_profile_update.recipe.json"
   },
   "validate_request": true

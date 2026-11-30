@@ -13,7 +13,7 @@
   "path": "skill-project-list",
   "recipe_id": {
     "folder": "Endpoints",
-    "name": "Workato Developer API Gateway | Endpoint | Project List (Skill)",
+    "name": "Workato Developer API Gateway | Endpoint | Project List",
     "zip_name": "Endpoints/skill_workato_developer_api_gateway_endpoint_project_list.recipe.json"
   },
   "use_cache": false,

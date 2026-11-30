@@ -13,7 +13,7 @@
   "path": "skill-job-get",
   "recipe_id": {
     "folder": "Endpoints",
-    "name": "Workato Developer API Gateway | Endpoint | Job Get (Skill)",
+    "name": "Workato Developer API Gateway | Endpoint | Job Get",
     "zip_name": "Endpoints/skill_workato_developer_api_gateway_endpoint_job_get.recipe.json"
   },
   "use_cache": false,

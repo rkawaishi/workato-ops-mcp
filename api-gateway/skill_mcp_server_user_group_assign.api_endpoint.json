@@ -10,7 +10,7 @@
   "path": "skill-mcp-server-user-group-assign",
   "recipe_id": {
     "folder": "Endpoints",
-    "name": "Workato Developer API Gateway | Endpoint | MCP Server User Group Assign (Skill)",
+    "name": "Workato Developer API Gateway | Endpoint | MCP Server User Group Assign",
     "zip_name": "Endpoints/skill_workato_developer_api_gateway_endpoint_mcp_server_user_group_assign.recipe.json"
   },
   "validate_request": true

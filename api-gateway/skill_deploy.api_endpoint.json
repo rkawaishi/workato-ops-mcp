@@ -10,7 +10,7 @@
   "path": "skill-deploy",
   "recipe_id": {
     "folder": "Endpoints",
-    "name": "Workato Developer API Gateway | Endpoint | Deploy (Skill)",
+    "name": "Workato Developer API Gateway | Endpoint | Deploy",
     "zip_name": "Endpoints/skill_workato_developer_api_gateway_endpoint_deploy.recipe.json"
   },
   "validate_request": true
